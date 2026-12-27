@@ -130,11 +130,11 @@ html{scroll-padding-top:85px}nav{flex-wrap:nowrap;gap:24px;max-width:1240px;min-
  
  </div></article><article class="pubitem" id="poster-kbi-2023">
  <div>Wahyoedi, S., &amp; <strong>Hermawan, B.</strong> (2023). Charting Connection: Exploring the Network of Idea in Organizational Citizenship Behavior. <em>Konferensi Bibliometrika Indonesia</em>.</div>
- <small>Conference Poster</small>
+ <small>Conference Poster · Open Access · 237.0 kB</small>
  <div class="publinks">
- 
+ <a href="https://doi.org/10.5281/zenodo.25677854" target="_blank" rel="noopener">doi:10.5281/zenodo.25677854</a>
  <a href="https://zenodo.org/records/25677854" target="_blank" rel="noopener">View publication</a>
- 
+ <a href="https://zenodo.org/records/25677854/files/POSTER%20KOBAIN%2024M.pdf?download=1" target="_blank" rel="noopener">Download PDF</a>
  
  </div></article><article class="pubitem" id="chatgpt-proposal">
  <div>Wahyoedi, S., Rahmanita, M., Wijaya, A., Setyowati, L., &amp; <strong>Hermawan, B.</strong> (2023). ChatGPT: Solusi Cepat dan Efektif untuk Penyusunan Proposal Penelitian. <em>Uwais Inspirasi Indonesia</em>.</div>
@@ -301,10 +301,11 @@ html{scroll-padding-top:85px}nav{flex-wrap:nowrap;gap:24px;max-width:1240px;min-
     "source": "Konferensi Bibliometrika Indonesia",
     "url": "https://zenodo.org/records/25677854",
     "index": "",
-    "doi": "",
-    "pdf": "",
-    "open": false,
-    "anchor": "poster-kbi-2023"
+    "doi": "10.5281/zenodo.25677854",
+    "pdf": "https://zenodo.org/records/25677854/files/POSTER%20KOBAIN%2024M.pdf?download=1",
+    "open": true,
+    "anchor": "poster-kbi-2023",
+    "sizeKB": "237.0"
   },
   {
     "id": "p32",
@@ -740,6 +741,7 @@ html{scroll-padding-top:85px}nav{flex-wrap:nowrap;gap:24px;max-width:1240px;min-
  author={Wahyoedi, Soegeng and Hermawan, Budi},
  title={{${p.title}}},
  year={${p.year}},
+ doi={${p.doi}},
  howpublished={Conference poster, ${p.source}},
  url={${p.url}}
 }`:p.id==='p15'?`@book{Wahyoedi2023ChatGPT,
@@ -765,6 +767,7 @@ function card(p){
  const month=p.month?new Intl.DateTimeFormat(id?'id-ID':'en-US',{month:'long',year:'numeric'}).format(new Date(p.year,p.month-1,1)):'';
  const meta=[types[p.kind]?.[id?1:0]||p.kind,month,p.isbn?'ISBN (PDF) '+p.isbn:'',p.index,p.open?t('Open Access','Akses Terbuka'):''].filter(Boolean);
  if(p.pdf && p.sizeMB)meta.push(String(p.sizeMB).replace('.',id?',':'.')+' MB');
+ if(p.pdf && p.sizeKB)meta.push(String(p.sizeKB).replace('.',id?',':'.')+' kB');
  const pdf=p.pdfLabel||t('Download PDF','Unduh PDF');
  return `<article class="pubitem" id="${esc(p.anchor||p.id)}">
  <div>${esc(p.authors).replace(/Hermawan, B\./g,'<strong>Hermawan, B.</strong>')} (${esc(p.year)}). ${esc(p.title)}${/[.?!]$/.test(p.title)?'':'.'}${p.source?' <em>'+esc(p.source)+'</em>'+(/[.?!]$/.test(p.source)?'':'.'):''}</div>
@@ -776,4 +779,5 @@ function card(p){
  <button data-copy="${esc(p.id)}">${t('Copy citation','Salin sitasi')}</button>
  <button data-bib="${esc(p.id)}">BibTeX</button></div></article>`;
 }
-const sorted=[...P].sort((a,b)=>b.year-a.year);function render(){if($('recentpub'))$('recentpub').innerHTML=sorted.filter(p=>p.kind!=='presentation').slice(0,5).map(card).join('');if(!$('publist'))return ;const f=sorted.filter(p=>JSON.stringify(p).toLowerCase().includes($('search').value.toLowerCase())&&(!$('year').value||p.year==$('year').value)&&(!$('pubtype').value||p.kind==$('pubtype').value)&&(!$('idx').value||(p.index||'').includes($('idx').value))&&(!$('oa').checked||p.open||p.pdf));$('pubcount').textContent=f.length+' / '+P.length+' works';$('publist').innerHTML=f.map(card).join('')||'No matching works / Tidak ada hasil';;}if($('year')){[...new Set(sorted.map(p=>p.year))].forEach(y=>$('year').add(new Option(y,y)));Object.entries(types).forEach(([k,v])=>$('pubtype').add(new Option(v.join(' / '),k)));['search','year','pubtype','idx','oa'].forEach(k=>$(k).addEventListener('input',render));}document.addEventListener('click',async e=>{const p=P.find(p=>p.id===(e.target.dataset.copy||e.target.dataset.bib));if(!p)return;if(e.target.dataset.copy){try{await navigator.clipboard.writeText(cite(p));e.target.textContent='Copied';}catch{prompt('Copy citation',cite(p));}}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bib(p)],{type:'text/plain'}));a.download=p.id+'.bib';a.click();URL.revokeObjectURL(a.href);}});document.addEventListener('siteLanguage',render);render();})();</script></body></html>
+const sorted=[...P].sort((a,b)=>b.year-a.year);function render(){if($('recentpub'))$('recentpub').innerHTML=sorted.filter(p=>p.kind!=='presentation').slice(0,5).map(card).join('');if(!$('publist'))return ;const f=sorted.filter(p=>JSON.stringify(p).toLowerCase().includes($('search').value.toLowerCase())&&(!$('year').value||p.year==$('year').value)&&(!$('pubtype').value||p.kind==$('pubtype').value)&&(!$('idx').value||(p.index||'').includes($('idx').value))&&(!$('oa').checked||p.open||p.pdf));$('pubcount').textContent=f.length+' / '+P.length+' works';$('publist').innerHTML=f.map(card).join('')||'No matching works / Tidak ada hasil';;}if($('year')){[...new Set(sorted.map(p=>p.year))].forEach(y=>$('year').add(new Option(y,y)));Object.entries(types).forEach(([k,v])=>$('pubtype').add(new Option(v.join(' / '),k)));['search','year','pubtype','idx','oa'].forEach(k=>$(k).addEventListener('input',render));}document.addEventListener('click',async e=>{const p=P.find(p=>p.id===(e.target.dataset.copy||e.target.dataset.bib));if(!p)return;if(e.target.dataset.copy){try{await navigator.clipboard.writeText(cite(p));e.target.textContent='Copied';}catch{prompt('Copy citation',cite(p));}}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bib(p)],{type:'text/plain'}));a.download=p.id+'.bib';a.click();URL.revokeObjectURL(a.href);}});document.addEventListener('siteLanguage',render);render();
+})();</script></body></html>
