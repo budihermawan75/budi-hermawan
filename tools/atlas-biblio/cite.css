@@ -1,0 +1,21 @@
+.siteFoot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:22px 3%;border-top:1px solid #dfe6ed;color:#617486;background:white;font-size:12px;line-height:1.9}.siteFoot strong,.siteFoot b{color:#203950}.footLinks{display:flex;flex-wrap:wrap}.footLinks button{border:none;color:#087777;font-size:12px;padding:7px}.orcidA{display:inline-flex;align-items:center;gap:6px;color:#067973;text-decoration:none;font-size:12px}.orcidA b{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;font-size:10px;border-radius:50%;background:#a6ce39;color:#112945}
+.cSheet{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:1380px;margin:auto}
+.cSheet article{padding:20px 22px;min-width:0;margin:0}
+.cSheet h2{font-size:17px;margin:0}
+.cHead{flex-wrap:wrap}
+.cSheet p{font-size:13px;line-height:1.55;margin:6px 0;color:#5c7082}
+.cSheet h3{font-size:12px;color:#485f73;margin:15px 0 6px}
+.cSheet a{color:#006c71;overflow-wrap:anywhere}
+.cField{display:flex;align-items:center;gap:14px;line-height:1.6;font-size:13.5px;border:1px solid #dce4e9;background:#fbfcfe;padding:11px 12px;border-radius:9px;justify-content:space-between;overflow-wrap:anywhere}
+.cSheet button,.cSheet select{font-size:12px;white-space:nowrap;padding:7px 11px}
+.cSheet button.primary{padding:11px 15px}
+.cMini{display:flex;align-items:center;gap:12px;font-size:12px;color:#54697b;flex-wrap:wrap;margin:4px 0}
+.cMini button{border:none;padding:4px;color:#087673}
+.cDark{background:#102238;align-items:flex-start;color:#edf5fc;padding:14px}
+.cDark button{color:#17344b}
+.cDark pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;background:transparent;padding:0;font:13px/1.6 monospace;color:inherit}
+.cSheet .citeWarning{color:#86551a;margin-top:12px}
+.cScroll{overflow:auto;margin-top:12px}
+.cScroll td,.cScroll th{font-size:13px;text-align:left;white-space:normal;min-width:145px}
+@media(max-width:680px){.cSheet article{padding:14px}.cField{flex-direction:column;align-items:stretch;gap:8px}.cField button{align-self:flex-end}.cSheet .toolbar{flex-wrap:wrap}.cMini{gap:6px}.cMini span{width:100%}}
+.citeShortcut{color:#066f70}@media(max-width:680px){.citeShortcut{font-size:12px}.siteFoot{padding:16px}}
