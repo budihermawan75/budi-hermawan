@@ -7,7 +7,6 @@
 #rail .atlas-switcher{flex:none;margin:9px 12px 10px;padding:10px 11px 9px;border:1px solid var(--switch-border);border-radius:10px;background:#ffffff09;color:inherit;min-width:0}
 #rail .atlas-switcher-label{display:block;margin:0 0 5px;color:var(--switch-accent);font:700 10px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.09em}
 #rail .atlas-switcher a{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;padding:8px 6px;border-radius:6px;font:600 13px/1.25 "Segoe UI",Arial,sans-serif;white-space:normal}
-#rail .atlas-switcher a+a{margin-top:3px;border-top:1px solid #ffffff25;border-radius:0 0 6px 6px}
 #rail .atlas-switcher a:hover{background:#ffffff1a;color:white}
 #rail .atlas-switcher a:focus-visible{outline:2px solid var(--switch-accent);outline-offset:1px}
 #rail .atlas-switcher .switch-icon{flex:none;width:19px;text-align:center;font-size:18px;line-height:1;color:var(--switch-accent)}
@@ -26,7 +25,7 @@
   function mountPanel(){
     if(rail.querySelector('.atlas-switcher'))return;
     const status=rail.querySelector('.status');
-    if(status)status.insertAdjacentHTML('beforebegin','<div class="atlas-switcher" role="navigation" aria-label="Pindah alat penelitian"><span class="atlas-switcher-label">ATLAS RESEARCH TOOLS</span><a data-atlas-exit href="../../research-tools.html"><span class="switch-icon" aria-hidden="true">←</span><span>Kembali ke ATLAS</span><span class="switch-indicator" aria-hidden="true">›</span></a><a data-atlas-exit href="../atlas-biblio/"><span class="switch-icon" aria-hidden="true">⇄</span><span>Buka ATLAS Biblio</span><span class="switch-indicator" aria-hidden="true">↗</span></a></div>');
+    if(status)status.insertAdjacentHTML('beforebegin','<div class="atlas-switcher" role="navigation" aria-label="Pindah alat penelitian"><span class="atlas-switcher-label">ATLAS RESEARCH TOOLS</span><a data-atlas-exit href="../../research-tools.html"><span class="switch-icon" aria-hidden="true">←</span><span>Kembali ke ATLAS</span><span class="switch-indicator" aria-hidden="true">›</span></a></div>');
   }
   mountPanel();
   new MutationObserver(mountPanel).observe(rail,{childList:true});
