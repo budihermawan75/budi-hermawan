@@ -17,10 +17,10 @@ function compareResult(expected,actual){
  })
 }
 function checkedRuns(runs){
- if(!Array.isArray(runs)||runs.length>11)throw Error('Daftar prosedur replikasi tidak valid.')
+ if(!Array.isArray(runs)||runs.length>12)throw Error('Daftar prosedur replikasi tidak valid.')
  let seen=new Set()
  for(let {task,analysis:a} of runs){
- if(!a||!['cv','robust','fit','groups','ipma','mix','endo','hoc','plsc','scores','redundancy'].includes(task)||seen.has(task))throw Error('Prosedur replikasi tidak valid.')
+ if(!a||!['cv','robust','fit','groups','ipma','mix','endo','hoc','plsc','scores','redundancy','cmb'].includes(task)||seen.has(task))throw Error('Prosedur replikasi tidak valid.')
  seen.add(task)
  if(task==='mix'&&((a.segments!=null&&![2,3,4].includes(a.segments))||(a.starts!=null&&![10,20,40].includes(a.starts))||(a.scope!=null&&!['one','all'].includes(a.scope))))throw Error('Parameter campuran tidak valid.')
  if(task==='hoc'&&(!Array.isArray(a.dim)||a.dim.length<2||a.dim.some(i=>!Number.isInteger(i)||i<0)||new Set(a.dim).size!==a.dim.length||!['A','B'].includes(a.hmode)||typeof a.code!=='string'||!a.code.trim()))throw Error('Parameter konstruk tingkat tinggi tidak valid.')

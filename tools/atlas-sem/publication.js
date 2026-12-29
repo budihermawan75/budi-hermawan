@@ -1,4 +1,8 @@
 const literature={
+ N:['Chin, Thatcher, Wright & Steel (2013)','Controlling for Common Method Variance in PLS Analysis: The Measured Latent Marker Variable Approach','10.1007/978-1-4614-8283-3_16'],
+ Q:['Podsakoff dkk. (2024)','Common Method Bias: It’s Bad, It’s Complex, It’s Widespread, and It’s Not Easy to Fix','10.1146/annurev-orgpsych-110721-040030'],
+ X:['Can Harman’s single-factor test reliably distinguish between research designs? (2024)','Not in published management studies','10.1080/1359432X.2024.2393462'],
+
  U:['Kock (2015)','Common Method Bias in PLS-SEM: A Full Collinearity Assessment Approach','10.4018/IJeC.2015100101'],
  W:['Baumgartner, Weijters & Pieters (2021)','The biasing effect of common method variance: some clarifications','10.1007/s11747-020-00766-8'],
  O:['Sarstedt dkk. (2019)','How to specify, estimate, and validate higher-order constructs in PLS-SEM','10.1016/j.ausmj.2019.05.003'],
@@ -22,8 +26,12 @@ const literature={
  C:['Celeux & Soromenho (1996)','An entropy criterion for assessing the number of clusters in a mixture model','10.1007/BF01246098']
 }
 const concepts=[
+ ['CMB · Status|CMB · Korelasi marker|CMB · Proyeksi marker','Measured marker: regresi dan R²','Marker dipilih dari indikator yang benar-benar diukur, secara teori tidak berkaitan dengan konstruk utama; R² proyeksi bukan persentase bias.','NQ'],
+ ['CMB · Sensitivitas jalur|CMB · Perubahan berpasangan|CMB · R²','CLC varian skor tetap; ILC','CLC: skor PLS tiap konstruk diregresikan pada seluruh marker, residu dibakukan dan jalur dihitung ulang; bukan CLC augmented asli. ILC: setiap item z diregresikan pada marker, residu ditambah √R² × N(0,1), kemudian PLS diestimasi kembali. Bootstrap berpasangan mengulang seluruh tahap dan memakai seed tetap.','NBQ'],
+ ['CMB · Desain|CMB · Diagnostik sampel','Desain dan diagnostik','Checklist merupakan pengungkapan prosedur, bukan skor. Full VIF dan PCA tidak membuktikan ketiadaan CMB.','UQX'],
+
  ['Common method bias','Full collinearity VIF','R² bantu diperoleh dari regresi setiap skor pada seluruh skor lainnya. Ambang 3,3 dipakai untuk skrining pada PLS klasik.','U'],
- ['Harman · PCA','Uji satu faktor Harman · pendekatan PCA','Komponen utama pertama pada matriks korelasi indikator reflektif nonkontrol. Hanya pemeriksaan deskriptif.','W'],
+ ['Harman · PCA','Uji satu faktor Harman · pendekatan PCA','Komponen utama pertama pada matriks korelasi indikator reflektif nonkontrol. Hanya pemeriksaan deskriptif, tidak andal sebagai uji CMB tunggal.','WQX'],
  ['Konstruk tingkat tinggi|Diagnostik tingkat tinggi|VIF dimensi','Bobot dimensi, loading, koefisien dan bootstrap dua tahap','Dimensi dengan tetangga struktural yang sama diganti oleh satu konstruk. Indikator konstruk lain tetap dipakai. Sampel ulang yang sama diteruskan pada kedua tahap.','OHB'],
  ['Bootstrap PLSc','Koreksi jalur dan inferensi','C*ij = Cij / √(ρAi × ρAj) di luar diagonal. β = C*xx⁻¹ C*xy. Koreksi diulang per replikasi. CI ditahan bila kegagalan melebihi 5%.','DB'],
  ['Log perhitungan|Replikasi|Metode|Perlakuan data|Pemeriksaan|Spesifikasi|Skor','N, rerata, SD, skor z, bobot Mode A/B, iterasi dan konvergensi','Skor indikator memakai SD sampel. Mode A memakai kovarians, Mode B regresi berganda. Log, seed dan batas kegagalan adalah pengaturan Atlas.','H'],
@@ -44,6 +52,8 @@ const concepts=[
  ['Heterogenitas|Stabilitas EM','AIC, BIC, Δ BIC, entropi relatif','AIC = 2q−2 log L. BIC = q ln N−2 log L. Δ BIC relatif terhadap minimum tersedia. Entropi relatif Atlas = 1+Στ ln τ/(N ln K), τ adalah peluang posterior. Mendekati satu berarti klasifikasi lebih tegas.','AKC']
 ]
 const limits=[
+ ['Marker CMB · eksperimental','Koreksi hanya untuk model reflektif multi-item tanpa kontrol eksplisit, tanpa moderator kategori; tahap pertama saja. Marker harus diukur dan memiliki dasar teori. Listwise menjaga sampel sama. CLC skor tetap berbeda dari CLC augmented Chin dkk.; ILC memakai noise independen dengan seed, bandingkan antar-seed. Koreksi dapat menghilangkan variasi substantif yang berkorelasi dengan marker. Tidak memastikan bebas CMB. Belum ada validasi eksternal langsung.'],
+
  ['Common method bias','Full VIF dan dominasi komponen pertama tidak mengidentifikasi sumber bias. Periksa apakah prediktor dan hasil diukur dari responden yang sama pada waktu yang sama. Pertimbangkan pemisahan waktu, sumber independen atau variabel penanda yang direncanakan. Jangan menghapus indikator semata-mata untuk menurunkan VIF.'],
  ['Sampel dan data hilang','Observasi diasumsikan independen. Rerata diimputasi sebelum resampling dan dapat mengecilkan variasi. Telaah pola kehilangan dan bandingkan dengan kasus lengkap. Skala ordinal diperlakukan sebagai angka.'],
  ['Pengukuran','Model linear rekursif dengan skor komposit. Reliabilitas internal, AVE dan HTMT tidak dievaluasi untuk Mode B atau indikator tunggal. Ambang hanya pedoman. Verifikasi isi, pengodean dan validitas secara substantif.'],
@@ -107,6 +117,10 @@ function publicationFile(html=false){
  download(new Blob([doc],{type:'text/html;charset=utf-8'}),'Tabel-Publikasi.html')
 }
 const math99=[
+ ['Marker CLC (varian skor tetap)','e = z − (α + Mβ); estimasi jalur atas standarisasi e','M berisi kolom marker terukur; β dari OLS. Bukan CLC augmented.'],
+ ['Marker ILC','x* = e + √R² × ε; ε ~ N(0,1)','Item z, residual OLS, lalu PLS diestimasi ulang. Seed tetap.'],
+ ['Sensitivitas CMB','Δ = β koreksi − β awal','CI persentil paired dari resample baris identik, kedua tahap diulang. Bukan uji universal CMB.'],
+
  ['Common method bias','Full VIFᵢ = 1 / (1 − R² bantuᵢ)','Semua konstruk lain sebagai prediktor.'],
  ['Harman · PCA','Varians pertama (%) = 100 × λ₁ / p','λ₁ adalah nilai eigen terbesar dari matriks korelasi p indikator.'],
  ['Standardisasi','zᵢ = (xᵢ − x̄)/s, s² = Σ(xᵢ−x̄)²/(n−1)','Indikator konstan menghentikan estimasi.'],

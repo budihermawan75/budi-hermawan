@@ -189,7 +189,7 @@ function inference(P,progress=()=>{}){
  return {...f,cmb:cmbDiagnostics(P.nodes,f),n,effects,B,J,tests,stats:stats.slice(0,effects.length).map(r=>r.slice(0,6)),direction:stats.slice(0,f.start),audit:data.audit,bad,fail,maxT}
 }
 if(typeof importScripts!='undefined'){
- importScripts('advanced.js?v=995','replicate.js?v=995')
+ importScripts('cmb-core.js?v=996','advanced.js?v=996','replicate.js?v=996')
  onmessage=({data:P})=>{try{
  if(P.task==='verify95'){importScripts('fixture.js?v=995','verify.js?v=995');postMessage({checks:verifyEngine()});return}
  let result=P.task==="replay"?redo99(P):P.task?advanced(P):inference(P,i=>postMessage({progress:i}))

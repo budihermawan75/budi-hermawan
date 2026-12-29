@@ -77,7 +77,7 @@ function clearExtra(){
  if(P.mod?.extra?.some(j=>!P.edges.some(e=>e[0]===j&&e[1]===P.mod.y)))P.mod.extra=[]
 }
 function researchBar(){
- return '<div class="spread wrap"><h2>Hasil analisis</h2><div class="row wrap">'+btn('Analisis lanjutan','labs()','','gear')+btn('Bandingkan jalur','compare991()')+btn('Ekspor','exportsBox()','primary','save')+'</div></div>'
+ return '<div class="spread wrap"><h2>Hasil analisis</h2><div class="row wrap">'+btn('Analisis lanjutan','labs()','','gear')+btn('CMB · Marker','cmbOpen()')+btn('Bandingkan jalur','compare991()')+btn('Ekspor','exportsBox()','primary','save')+'</div></div>'
 }
 function labs(){
  if(!R)return modal('Analisis lanjutan','<p>Hitung model utama terlebih dahulu.</p>'+btn('Buka analisis','closeBox();route(4)','primary'))
@@ -115,7 +115,7 @@ function labRun(){
  if(task==='groups'&&!$('#configured').checked)return alert('Konfirmasi kesetaraan konfigurasi terlebih dahulu.')
  let analysis={scope:get('scope'),dim:Array.from(document.querySelectorAll('.dimension:checked'),e=>+e.value),code:get('hcode')?.trim().toUpperCase(),hmode:get('hmode'),segments:+get('segments'),starts:+get('starts'),predictor:+get('pr'),target:+get('tg'),col:+get('gcol'),folds:+get('fold'),reps:+get('reps'),perm:+get('perm'),g1:get('ga'),g2:get('gb')}
  modal('Menghitung analisis','<progress max="'+(task==='robust'?R.n:task=='mix'?(analysis.segments-1)*analysis.starts:['endo','hoc','plsc'].includes(task)?P.opt.boot:analysis.perm||analysis.folds*analysis.reps||1)+'"></progress>'+btn('Batalkan','closeBox()'))
- event99(task,'Mulai',analysis);let w=new Worker('engine.js?v=992');dlg.onclose=()=>{w.terminate();event99(task,'Dibatalkan',analysis)}
+ event99(task,'Mulai',analysis);let w=new Worker('engine.js?v=996');dlg.onclose=()=>{w.terminate();event99(task,'Dibatalkan',analysis)}
  w.onmessage=({data:d})=>{
  if(d.progress!=null){$('progress').value=d.progress;return}
  w.terminate();dlg.onclose=null
@@ -162,9 +162,9 @@ function cmbReports(nodes,r,add,flags){
  const msg=flagged+' dari '+nodes.length+' konstruk memiliki Full VIF > 3,3.'+(missing?' '+missing+' nilai tidak dapat ditafsirkan.':'')
  if(flagged||missing)flags.push(['Common method bias',msg])
  add('Common method bias',[['Konstruk','Pengukuran','R² bantu','Full VIF','Sinyal'],...full.map((row,i)=>[nodes[i].code,nodes[i].control?'Kontrol':nodes[i].mode==='B'?'Formatif':'Reflektif',...row])],
- msg+' N = '+r.n+'. Setiap skor konstruk diregresikan pada semua skor lain, termasuk kontrol bila ada, tanpa produk interaksi. Batas 3,3 mengikuti Kock (2015) dan diterapkan sebelum pembulatan. VIF tinggi juga dapat mencerminkan tumpang tindih konsep. Nilai rendah tidak menjamin bebas bias. Periksa sumber data, waktu pengukuran dan kesamaan redaksi item.')
+ msg+' N = '+r.n+'. Setiap skor konstruk diregresikan pada semua skor lain, termasuk kontrol bila ada, tanpa produk interaksi. Batas 3,3 mengikuti Kock (2015) dan diterapkan sebelum pembulatan. VIF tinggi juga dapat mencerminkan tumpang tindih konsep. Nilai rendah tidak menjamin bebas bias. Periksa sumber data, waktu pengukuran dan kesamaan redaksi item. Gunakan menu CMB · Marker dan sensitivitas jika marker terukur tersedia.')
  const scope=included.map(i=>nodes[i].code).join(', ')||'tidak ada'
  if(share>50)flags.push(['Harman','Komponen pertama menjelaskan lebih dari separuh varians. Tinjau desain pengukuran.'])
  add('Harman · PCA',[['N','Indikator','Eigenvalue pertama','Varians pertama (%)','Interpretasi'],[r.n,p,first,share,why?'Tidak dihitung':share>50?'Mayoritas varians':'Tidak melebihi 50%']],
- (why?why+' ':'')+'PCA tanpa rotasi atas korelasi indikator reflektif dari konstruk '+scope+'. Kontrol dan blok formatif dikecualikan. Pastikan item berasal dari metode pengumpulan yang sama. Acuan 50% hanya deskriptif. Persentase ini tidak mengukur besarnya bias dan tidak membuktikan ada atau tidaknya bias.')
+ (why?why+' ':'')+'PCA tanpa rotasi atas korelasi indikator reflektif dari konstruk '+scope+'. Kontrol dan blok formatif dikecualikan. Pastikan item berasal dari metode pengumpulan yang sama. Acuan 50% hanya deskriptif. Persentase ini tidak mengukur besarnya bias dan tidak membuktikan ada atau tidaknya bias. Jangan gunakan sebagai satu-satunya uji CMB (tinjauan 2024).')
 }

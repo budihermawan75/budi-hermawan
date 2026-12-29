@@ -1,6 +1,6 @@
 const ATLAS = Object.freeze({
  name: 'ATLAS SEM',
- version: '0.99.5 Beta',
+ version: '0.99.6 Beta',
  year: 2026,
  author: 'Budi Hermawan',
  supportedBy: 'Adi Wijaya',

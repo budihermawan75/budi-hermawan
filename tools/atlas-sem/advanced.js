@@ -3,6 +3,7 @@ function standard(x){let m=mean(x),s=sd(x);if(!(s>0))throw Error('Varians nol.')
 function correlation(a,b){return dot(standard(a),standard(b))/(a.length-1)}
 function projected(ctx,f,X=ctx.X){return ctx.B.map((b,i)=>X.map(row=>sum(b.map((j,k)=>f.W[i][k]*(row[j]-f.avg[j])/f.std[j]))))}
 function advanced(P){
+ if(P.task==='cmb')return cmbRun(P,P.analysis,i=>postMessage({progress:i}))
  let a=P.analysis,rand=rng(P.opt.seed),out=[],names=P.nodes.map(v=>v.code),ctx=setup(P),{J,B,par,X,n,data}=ctx,K=range(B.length),idx=range(n),f=ctx.fit(idx),Z=projected(ctx,f),target=a.target
  if(P.mod&&!['hoc','plsc'].includes(P.task)){
  // Preserve row selection but avoid fitting an unrelated interaction in folds and subgroups.
