@@ -22,7 +22,16 @@ body:not(.id) [lang=id],body.id [lang=en]{display:none} /* keep labels synchroni
 .atlas-card{min-width:0}
 @media(min-width:1050px){.atlas-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.atlas-card{padding:24px;gap:12px}.atlas-card .atlas-function{min-height:3.3em}}
 @media(min-width:681px) and (max-width:1049px){.atlas-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><link rel="stylesheet" href="site.css"></head>
+</style><link rel="stylesheet" href="site.css"><style id="atlas-hub-palette-v11">
+/* Shared ATLAS identity: same product-card palette and CTA interaction states. */
+:root{--atlas-hub-cta:#145d50;--atlas-hub-cta-hover:#07594b;--atlas-hub-cta-active:#064e3b;--atlas-hub-gold:#a17b39}
+.atlas-card,.atlas-card.sem,.atlas-card.scale{border-top-color:var(--atlas-hub-gold)!important}
+.atlas-card .atlas-version,.atlas-card.sem .atlas-version,.atlas-card.scale .atlas-version{background:#ede4cf!important;color:#634b22!important}
+.atlas-card .atlas-launch,.atlas-card.sem .atlas-launch,.atlas-card.scale .atlas-launch{background:var(--atlas-hub-cta)!important;border-color:var(--atlas-hub-cta)!important;color:#fff!important;filter:none!important}
+.atlas-card .atlas-launch:hover,.atlas-card.sem .atlas-launch:hover,.atlas-card.scale .atlas-launch:hover{background:var(--atlas-hub-cta-hover)!important;border-color:var(--atlas-hub-cta-hover)!important;filter:none!important}
+.atlas-card .atlas-launch:active,.atlas-card.sem .atlas-launch:active,.atlas-card.scale .atlas-launch:active{background:var(--atlas-hub-cta-active)!important;border-color:var(--atlas-hub-cta-active)!important}
+.atlas-card .atlas-launch:focus-visible{outline:2px solid var(--atlas-hub-gold);outline-offset:3px}
+</style></head>
 <body><header><nav><a class="brand" href="index.html">BUDI HERMAWAN</a>
 <a class="page-link" href="index.html"><span lang="en">Home</span><span lang="id">Beranda</span></a>
 <a class="page-link" href="profile.html"><span lang="en">Profile</span><span lang="id">Profil</span></a>
