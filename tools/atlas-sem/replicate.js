@@ -1,9 +1,9 @@
 function captureResult(r){
- return JSON.parse(JSON.stringify({n:r.n,bad:r.bad,iterations:r.t,weights:r.W,loadings:r.L,structural:r.struct,quality:r.quality,cmb:r.cmb,htmt:r.ht,tests:r.tests,estimates:r.direction,interaction:r.interaction,extra:r.extra||[]}))
+ return JSON.parse(JSON.stringify({n:r.n,bad:r.bad,iterations:r.t,weights:r.W,loadings:r.L,structural:r.struct,quality:r.quality,cmb:r.cmb,htmt:r.ht,htmt2:r.htmt2,academicBootstrap:r.academicBootstrap,tests:r.tests,estimates:r.direction,interaction:r.interaction,extra:r.extra||[]}))
 }
 function compareResult(expected,actual){
  return Object.keys(actual).map(key=>{
- if(key==='cmb'&&expected&&!('cmb' in expected))return [key,0,'—','Belum tersedia dalam arsip lama']
+ if(['cmb','htmt2','academicBootstrap'].includes(key)&&expected&&!(key in expected))return [key,0,'—','Belum tersedia dalam arsip lama']
  let delta=0,count=0,same=true
  function visit(a,b){
  if(typeof b==='number'){if(!Number.isFinite(a)||!Number.isFinite(b)){same=false;return}delta=Math.max(delta,Math.abs(a-b));count++;return}

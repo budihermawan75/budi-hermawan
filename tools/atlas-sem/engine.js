@@ -90,6 +90,25 @@ function second(P,idx,scores,parents,groups,levels,original){
  let offset=intercept-sum(centers.map((c,i)=>c*beta[k+i]/scales[i])),r0=regress(base,Y).r,lines=slopes.map((b,i)=>[offset+(cat?(i?beta[a.length+i-1]:0):(i-1)*beta[a.indexOf(m)]),b])
  return {values,k,additional,scales,centers,levels,lines,r,r0,f2:1-r>1e-12?Math.max(0,r-r0)/(1-r):null,adj:1-(1-r)*(Y.length-1)/(Y.length-beta.length-1),parents:a,counts:levels.map(l=>groups.filter(g=>l===g).length),intercept}
 }
+// Roemer, Schuberth & Henseler (2021), DOI 10.1108/IMDS-02-2021-0082.
+// HTMT2+ uses absolute correlations (Data in Brief 2023, PMC10090253).
+function htmt2Pairs(S,B,N){
+ const geo=(vals,absolute)=>{
+  if(!vals.length||vals.some(x=>!Number.isFinite(x)||(!absolute&&x<=0)))return null
+  let a=vals.map(x=>absolute?Math.abs(x):x)
+  if(a.some(x=>x===0))return 0
+  return Math.exp(mean(a.map(Math.log)))
+ }
+ let out=[]
+ for(let i=0;i<B.length;i++)if(B[i].length>1&&N[i].mode!=='B')
+  for(let j=0;j<i;j++)if(B[j].length>1&&N[j].mode!=='B'){
+   let cross=B[i].flatMap(a=>B[j].map(b=>S[a][b])),within=b=>b.flatMap((a,k)=>b.slice(k+1).map(c=>S[a][c]))
+   let a=within(B[i]),b=within(B[j])
+   let calc=abs=>{let x=geo(cross,abs),y=geo(a,abs),z=geo(b,abs);return x==null||!(y>0&&z>0)?null:x/Math.sqrt(y*z)}
+   out.push({i,j,strict:calc(false),plus:calc(true)})
+  }
+ return out
+}
 function setup(input){
  let P=prepare(input)
  validateMod(P)
@@ -104,7 +123,7 @@ function setup(input){
  K.forEach(i=>walk([i]))
  let pairs=K.flatMap(i=>K.filter(j=>paths.some(p=>p.length>2&&p[0]==i&&p.at(-1)==j)).map(j=>[i,j]))
  let effects=[...paths.map(p=>[p.length==2?'Langsung':'Tidak langsung',p]),...pairs.map(p=>['Total tidak langsung',p]),...pairs.map(p=>['Total',p])]
- function fit(idx,base){
+ function fit(idx,base,withHTMT2=false){
  let n=idx.length
  let origin=X[idx[0]]
  let S=J.map((_,i)=>J.map(()=>0)),avg=J.map(()=>0)
@@ -158,38 +177,43 @@ function setup(input){
  }
  })
  if(values.slice(0,start).some(v=>!Number.isFinite(v)))throw Error('Efek tidak terdefinisi.')
- if(base)return {values,t}
- return {interaction,W,L,C,t,struct,quality,ht,values,r2,start,labels,iv,avg:avg.map((v,i)=>origin[i]+v/n),std:norm.map(v=>v/Math.sqrt(n-1)),S}
+ if(base)return {values,t,...(withHTMT2?{htmt2Point:htmt2Pairs(S,B,N)}:{})}
+ return {...(withHTMT2?{htmt2Point:htmt2Pairs(S,B,N)}:{}),interaction,W,L,C,t,struct,quality,ht,values,r2,start,labels,iv,avg:avg.map((v,i)=>origin[i]+v/n),std:norm.map(v=>v/Math.sqrt(n-1)),S}
  }
  return {fit,n,effects,B,J,data:P,X,par}
 }
 function pnorm(z){if(z===0)return 1;let t=1/(1+.2316419*Math.abs(z));return Math.min(1,.7978845608*Math.exp(-z*z/2)*t*(.319381530+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429)))))}
 function inference(P,progress=()=>{}){
  if(!Number.isInteger(P.opt.boot)||P.opt.boot<2||P.opt.boot>50000||!Number.isInteger(P.opt.seed)||!(P.opt.ci>0&&P.opt.ci<100))throw Error('Parameter bootstrap tidak sesuai.')
- let {fit,n,effects,B,J,data}=setup(P),f=fit(range(n)),{boot,seed,ci}=P.opt,rand=rng(seed),bad=0,fail={},samples=f.values.map(()=>[]),maxT=0
- if(samples.length*boot>24000000)throw Error('Volume bootstrap terlalu besar. Kurangi jumlah replikasi atau parameter.')
+ let {fit,n,effects,B,J,data}=setup(P),f=fit(range(n),undefined,true),{boot,seed,ci}=P.opt,rand=rng(seed),bad=0,fail={},samples=f.values.map(()=>[]),maxT=0
+ let h2samples=f.htmt2Point.map(()=>({strict:[],plus:[]}));
+ if((samples.length+2*h2samples.length)*boot>24000000)throw Error('Volume bootstrap terlalu besar. Kurangi jumlah replikasi atau parameter.')
  for(let i=0;i<boot;i++){
  try{
- let r=fit(range(n).map(()=>Math.floor(rand()*n)),f.W)
+ let r=fit(range(n).map(()=>Math.floor(rand()*n)),f.W,true)
+ r.htmt2Point.forEach((v,j)=>{for(let key of ['strict','plus'])if(Number.isFinite(v[key]))h2samples[j][key].push(v[key])})
  maxT=Math.max(maxT,r.t)
  r.values.forEach((x,j)=>{if(Number.isFinite(x))samples[j].push(x)})
  }catch(e){bad++;fail[e.message]=(fail[e.message]||0)+1}
  if(i%50==0)progress(i)
  }
  if(bad>boot*.05)throw Error(bad+' replikasi gagal (>5%). '+JSON.stringify(fail))
+ let academicBootstrap=[];
  let stats=samples.map((arr,j)=>{
  let v=f.values[j];if(!Number.isFinite(v)||arr.length<boot*.95)return [v,null,null,null,null,null,null,arr.length]
  arr.sort((a,b)=>a-b)
  let se=sd(arr),t=se>1e-12?v/se:null,q=a=>quantile(arr,a),a=(1-ci/100)/2
+ academicBootstrap[j]={bias:mean(arr)-v,lowerOne:q(1-ci/100),upperOne:q(ci/100),n:arr.length};
  let p=t==null?null:pnorm(t),pos=t==null?null:t>=0?p/2:1-p/2
  return [v,se,t==null?null:Math.abs(t),p,q(a),q(1-a),q(ci/100),arr.length,pos,pos==null?null:1-pos]
  })
  let tests=f.labels.map((label,j)=>({label,stat:stats[f.start+j]}))
  if(f.interaction)f.interaction.stats=stats.slice(effects.length,f.start).map(r=>r.slice(0,6))
- return {...f,cmb:cmbDiagnostics(P.nodes,f),n,effects,B,J,tests,stats:stats.slice(0,effects.length).map(r=>r.slice(0,6)),direction:stats.slice(0,f.start),audit:data.audit,bad,fail,maxT}
+ const htmt2=f.htmt2Point.map((v,j)=>{let res={i:v.i,j:v.j};for(let key of ['strict','plus']){let a=h2samples[j][key].sort((x,y)=>x-y),ok=Number.isFinite(v[key])&&a.length>=boot*.95;res[key]={estimate:v[key],lo:ok?quantile(a,(1-ci/100)/2):null,hi:ok?quantile(a,1-(1-ci/100)/2):null,valid:a.length}}return res});
+ return {...f,htmt2,cmb:cmbDiagnostics(P.nodes,f),n,effects,B,J,tests,stats:stats.slice(0,effects.length).map(r=>r.slice(0,6)),direction:stats.slice(0,f.start),academicBootstrap:academicBootstrap.slice(0,f.start),audit:data.audit,bad,fail,maxT}
 }
 if(typeof importScripts!='undefined'){
- importScripts('cmb-core.js?v=996','advanced.js?v=996','replicate.js?v=996')
+ importScripts('cmb-core.js?v=996','advanced.js?v=996','replicate.js?v=999')
  onmessage=({data:P})=>{try{
  if(P.task==='verify95'){importScripts('fixture.js?v=995','verify.js?v=995');postMessage({checks:verifyEngine()});return}
  let result=P.task==="replay"?redo99(P):P.task?advanced(P):inference(P,i=>postMessage({progress:i}))
