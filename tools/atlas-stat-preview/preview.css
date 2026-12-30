@@ -1,0 +1,10 @@
+/* Static Public Preview overrides: ATLAS Design System v1.1 palette retained. */
+#nav>a,.group>a{display:flex;gap:8px;align-items:center;color:#fffaf0;text-decoration:none;min-height:44px;margin:4px 0;padding:10px 15px;border-radius:8px;font-weight:600}
+#nav>a.active{background:linear-gradient(100deg,#087c71,#08645c);border-left:3px solid #e8d096}
+.group>a{background:#ffffff12;min-height:53px;font-size:12px}
+.group>a:nth-child(2) .category-icon{background:#7bdacf}.group>a:nth-child(3) .category-icon{background:#c8b4ff}.group>a:nth-child(4) .category-icon{background:#ffa28e}
+.demo-link{display:inline-block;border-radius:8px;padding:10px 15px;color:#153d32;background:#fffaf0;text-decoration:none;font-weight:600}.demo-link.gold{background:#e8d096}
+.page{scroll-margin-top:70px}.page:not(:first-of-type){padding-top:8px}.page h2{margin:0 0 14px}.banner h2{margin:0 0 14px}
+.methods{columns:2;column-gap:30px;padding-left:20px}.methods li{break-inside:avoid;margin-bottom:8px}
+.demo-result{border:1px solid #dce4df;border-radius:9px;padding:12px;margin:10px 0}.demo-result summary{cursor:pointer;font-weight:700;color:#07594b}
+@media(max-width:850px){#sidebar{position:static;width:100%;max-width:none;box-shadow:none}#sidebar header{height:72px}#nav{display:flex;flex-wrap:wrap;gap:5px;overflow:visible}.group{display:none}#nav>a{margin:0;padding:8px}.back{margin-top:0}#sidebar footer{display:none}.top{position:static}.top .status{margin-left:0}.page{scroll-margin-top:8px}.methods{columns:1}}
