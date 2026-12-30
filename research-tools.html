@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="ATLAS Research Analytics Suite by Budi Hermawan — bibliometric analysis and structural equation modeling."><title>ATLAS | Research Analytics Suite | Budi Hermawan</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="ATLAS Research Analytics Suite by Budi Hermawan — bibliometric analysis, structural equation modeling, and scale transformation."><title>ATLAS | Research Analytics Suite | Budi Hermawan</title>
 <style>
 :root{--navy:#142c40;--gold:#a17b39;--muted:#526373;--paper:#f6f3eb;--line:#ded8ca;--white:#fffdf8}
 *{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,sans-serif;background:var(--paper);color:var(--navy)}
@@ -15,6 +15,13 @@ body:not(.id) [lang=id],body.id [lang=en]{display:none} /* keep labels synchroni
 @media(min-width:900px){.atlas-hero .atlas-expansion{white-space:nowrap}}
 .atlas-expansion b{color:#896529;font-weight:700}
 .atlas-hero .atlas-subtitle{font:600 clamp(17px,2vw,23px)/1.4 system-ui,sans-serif;color:var(--muted);margin:0 0 12px}
+/* Three equal cards, with responsive stacking. */
+.atlas-card.scale{border-top-color:#af8a4e}
+.atlas-card.scale .atlas-version{background:#e6ece4;color:#345849}
+.atlas-card.scale .atlas-launch{background:#29473e;border-color:#29473e}
+.atlas-card{min-width:0}
+@media(min-width:1050px){.atlas-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.atlas-card{padding:24px;gap:12px}.atlas-card .atlas-function{min-height:3.3em}}
+@media(min-width:681px) and (max-width:1049px){.atlas-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><link rel="stylesheet" href="site.css"></head>
 <body><header><nav><a class="brand" href="index.html">BUDI HERMAWAN</a>
 <a class="page-link" href="index.html"><span lang="en">Home</span><span lang="id">Beranda</span></a>
@@ -41,12 +48,20 @@ body:not(.id) [lang=id],body.id [lang=en]{display:none} /* keep labels synchroni
 <a class="atlas-launch" href="tools/atlas-biblio/"><span lang="en">Open ATLAS Biblio</span><span lang="id">Buka ATLAS Biblio</span></a></article>
 <article class="atlas-card sem">
 <h2>ATLAS SEM</h2><p class="atlas-function" lang="en">Partial Least Squares Structural Equation Modeling</p><p class="atlas-function" lang="id">Pemodelan Persamaan Struktural Partial Least Squares</p>
-<div class="atlas-version"><span lang="en">PUBLIC BETA · Version 0.99.5</span><span lang="id">BETA PUBLIK · Versi 0.99.5</span></div>
+<div class="atlas-version"><span lang="en">PUBLIC BETA · Version 0.99.9</span><span lang="id">BETA PUBLIK · Versi 0.99.9</span></div>
 <p class="atlas-desc" lang="en">Specify and explore structural models using an interactive PLS-SEM interface.</p><p class="atlas-desc" lang="id">Susun dan eksplorasi model struktural melalui antarmuka PLS-SEM interaktif.</p>
 <ul lang="en"><li>Reflective and formative constructs</li><li>Mediation, moderation and bootstrap estimation</li><li>Model assessment and export</li></ul>
 <ul lang="id"><li>Konstruk reflektif dan formatif</li><li>Mediasi, moderasi, dan estimasi bootstrap</li><li>Evaluasi model dan ekspor</li></ul>
-<details><summary><span lang="en">Scope, citation &amp; limitations</span><span lang="id">Cakupan, sitasi &amp; keterbatasan</span></summary><p lang="en">Selected numerical cases have been tested. The beta is not a fully validated substitute for SmartPLS, WarpPLS or all other implementations; cross-check study-specific results, settings and interpretation.</p><p lang="id">Sejumlah skenario numerik telah diuji. Versi beta bukan pengganti SmartPLS, WarpPLS atau seluruh implementasi lainnya yang telah tervalidasi penuh. Periksa silang hasil, pengaturan, dan interpretasi untuk setiap studi.</p><p>Hermawan, B., &amp; Wijaya, A. (2026). <i>ATLAS SEM: Partial least squares structural equation modeling</i> (Version 0.99.5 Beta) [Computer software]. <a href="tools/atlas-sem/">https://budihermawan75.github.io/budi-hermawan/tools/atlas-sem/</a></p></details>
-<a class="atlas-launch" href="tools/atlas-sem/"><span lang="en">Open ATLAS SEM</span><span lang="id">Buka ATLAS SEM</span></a></article></div>
+<details><summary><span lang="en">Scope, citation &amp; limitations</span><span lang="id">Cakupan, sitasi &amp; keterbatasan</span></summary><p lang="en">Selected numerical cases have been tested. The beta is not a fully validated substitute for SmartPLS, WarpPLS or all other implementations; cross-check study-specific results, settings and interpretation.</p><p lang="id">Sejumlah skenario numerik telah diuji. Versi beta bukan pengganti SmartPLS, WarpPLS atau seluruh implementasi lainnya yang telah tervalidasi penuh. Periksa silang hasil, pengaturan, dan interpretasi untuk setiap studi.</p><p>Hermawan, B., &amp; Wijaya, A. (2026). <i>ATLAS SEM: Partial least squares structural equation modeling</i> (Version 0.99.9 Beta) [Computer software]. <a href="tools/atlas-sem/">https://budihermawan75.github.io/budi-hermawan/tools/atlas-sem/</a></p></details>
+<a class="atlas-launch" href="tools/atlas-sem/"><span lang="en">Open ATLAS SEM</span><span lang="id">Buka ATLAS SEM</span></a></article>
+<article class="atlas-card scale">
+<h2>ATLAS Scale</h2><p class="atlas-function" lang="en">Scale Transformation &amp; Psychometric Analysis</p><p class="atlas-function" lang="id">Transformasi Skala &amp; Analisis Psikometrik</p>
+<div class="atlas-version"><span lang="en">PUBLIC BETA · Version 1.0.1</span><span lang="id">BETA PUBLIK · Versi 1.0.1</span></div>
+<p class="atlas-desc" lang="en">Transform ordinal responses and evaluate instrument quality locally in your browser.</p><p class="atlas-desc" lang="id">Transformasi respons ordinal dan evaluasi kualitas instrumen secara lokal di browser.</p>
+<ul lang="en"><li>MSI, MSRS and score transformations</li><li>Item-rest correlations and Cronbach’s alpha</li><li>Sensitivity analysis and reproducibility</li></ul>
+<ul lang="id"><li>MSI, MSRS, dan transformasi skor</li><li>Korelasi item-rest dan alpha Cronbach</li><li>Analisis sensitivitas dan reproduksibilitas</li></ul>
+<details><summary><span lang="en">Scope, citation &amp; limitations</span><span lang="id">Cakupan, sitasi &amp; keterbatasan</span></summary><p lang="en">Selected numerical benchmarks have been tested. Item correlations and reliability do not establish construct validity. EFA, CFA and other advanced psychometric models are not yet available. Independently verify results for your study.</p><p lang="id">Sejumlah skenario numerik telah diuji. Korelasi butir dan reliabilitas tidak membuktikan validitas konstruk. EFA, CFA, dan model psikometrik lanjutan belum tersedia. Periksa silang hasil untuk studi Anda.</p><p>Hermawan, B., &amp; Wijaya, A. (2026). <i>ATLAS Scale: Scale transformation, instrument validation &amp; psychometric analysis</i> (Version 1.0.1 Beta) [Computer software]. <a href="tools/atlas-scale/">https://budihermawan75.github.io/budi-hermawan/tools/atlas-scale/</a></p></details>
+<a class="atlas-launch" href="tools/atlas-scale/"><span lang="en">Open ATLAS Scale</span><span lang="id">Buka ATLAS Scale</span></a></article></div>
 <aside class="atlas-note"><strong lang="en">Responsible use</strong><strong lang="id">Penggunaan yang bertanggung jawab</strong><p lang="en">These tools are published as beta software. Use synthetic or authorized data, document analysis settings, verify results independently, and consult version-specific limitations before reporting research.</p><p lang="id">Perangkat ini dirilis sebagai perangkat lunak beta. Gunakan data sintetis atau data yang diizinkan, dokumentasikan pengaturan analisis, lakukan pemeriksaan silang secara independen, dan telaah keterbatasan setiap versi sebelum melaporkan hasil penelitian.</p></aside>
 </main>
 <footer class="atlas-footer"><div>ATLAS Research Analytics Suite</div><div style="margin-top:6px"><span lang="en">Developed by</span><span lang="id">Dikembangkan oleh</span> <strong>Budi Hermawan</strong> · <a href="https://orcid.org/0000-0002-8757-022X" target="_blank" rel="noopener noreferrer" aria-label="ORCID Budi Hermawan">ORCID 0000-0002-8757-022X</a></div><div><span lang="en">Supported by</span><span lang="id">Didukung oleh</span> <strong>Adi Wijaya</strong> · <a href="https://orcid.org/0000-0001-5339-0231" target="_blank" rel="noopener noreferrer" aria-label="ORCID Adi Wijaya">ORCID 0000-0001-5339-0231</a></div></footer>
