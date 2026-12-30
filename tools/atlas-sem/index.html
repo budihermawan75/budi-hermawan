@@ -13,6 +13,22 @@
 #rail .atlas-switcher .switch-indicator{margin-left:auto;font-size:15px;color:var(--switch-accent);flex:none}
 @media(max-height:520px){#rail .atlas-switcher{margin-block:4px;padding-block:5px}#rail .atlas-switcher a{padding-block:5px}}
 @media print{#rail .atlas-switcher{display:none!important}}
+</style><style id="atlas-hero-style">
+.atlas-brand-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);align-items:center;gap:clamp(10px,2vw,30px);padding:clamp(25px,4vw,58px);min-height:clamp(240px,25vw,390px);background:linear-gradient(112deg,#084b3e 0%,#0b6757 100%)!important;color:#fffaf0!important;border:0!important;border-radius:20px;margin:0 0 20px;overflow:hidden;text-align:left;box-sizing:border-box;box-shadow:none!important}
+.atlas-brand-hero .atlas-hero-copy{min-width:0;position:relative;z-index:1}
+.atlas-brand-hero .atlas-hero-kicker{font:700 12px/1.4 "Segoe UI",Arial,sans-serif;letter-spacing:.15em;color:#e8d096;margin:0 0 17px;text-transform:uppercase}
+.atlas-brand-hero .atlas-hero-title{font:400 clamp(38px,5vw,72px)/1.06 Georgia,"Times New Roman",serif;letter-spacing:-.035em;color:#fffaf0;margin:0 0 17px}
+.atlas-brand-hero .atlas-hero-subtitle{font:700 clamp(15px,1.55vw,20px)/1.35 "Segoe UI",Arial,sans-serif;color:#f3fbf7;margin:0 0 16px}
+.atlas-brand-hero .atlas-hero-desc{font:400 clamp(14px,1.4vw,17px)/1.65 "Segoe UI",Arial,sans-serif;color:#e5f5ef;margin:0 0 21px;max-width:40em}
+.atlas-brand-hero .atlas-hero-credit{font:400 13px/1.55 "Segoe UI",Arial,sans-serif;color:#f2f8f1;margin:0}
+.atlas-brand-hero .atlas-hero-credit a{color:inherit;text-decoration:none;font-weight:700}.atlas-brand-hero .atlas-hero-credit a:hover{text-decoration:underline}
+.atlas-brand-hero .atlas-hero-art{display:block;width:100%;height:auto;min-width:0;object-fit:contain;mask-image:radial-gradient(ellipse at center,#000 58%,transparent 83%);aspect-ratio:4/3}
+.atlas-brand-hero .atlas-hero-close{position:absolute;right:12px;top:12px;color:#f0faf5;background:#ffffff12;border:1px solid #ffffff40;padding:6px 10px;border-radius:8px;font-size:12px;z-index:2}
+.atlas-brand-hero .atlas-hero-close:hover{background:#ffffff28}
+.atlas-brand-hero .atlas-hero-actions{margin-top:20px}.atlas-brand-hero .atlas-hero-actions button,.atlas-brand-hero .atlas-hero-actions .button{white-space:normal}
+@media(max-width:1100px){.atlas-brand-hero{padding:26px;gap:8px}.atlas-brand-hero .atlas-hero-title{font-size:clamp(35px,5vw,58px)}}
+@media(max-width:760px){.atlas-brand-hero{grid-template-columns:1fr;gap:8px;padding:24px;min-height:0}.atlas-brand-hero .atlas-hero-art{max-height:240px;width:100%;margin:auto}.atlas-brand-hero .atlas-hero-title{font-size:42px}.atlas-brand-hero .atlas-hero-kicker{font-size:10px}}
+@media print{.atlas-brand-hero{display:none!important}}
 </style><body><div id=rail></div><div id=shade onclick="toggleRail()"></div><div id=desk><div id=mobile></div>
 <header><div class=row><svg width="36" height="38" viewBox="0 0 36 38"><path d="M6 28L17 7 30 28 6 28 20 20" fill="none" stroke="#70e0ca" stroke-width="2.5"/><g fill="#68e0cd"><circle cx="17" cy="7" r="5"/><circle cx="6" cy="28" r="5"/><circle cx="30" cy="28" r="5"/></g><circle cx="20" cy="20" r="3" fill="white"/></svg><strong>ATLAS <span>SEM</span></strong><small>PLS-SEM Linear</small></div><div id=head class=row></div></header>
 <div class="atlas-release-notice" role="note" aria-label="ATLAS SEM Public Beta"><span class="release-label">PUBLIC BETA</span><div class="release-text"><strong>ATLAS SEM · Versi 0.99.9 Beta</strong> — Tahap pengujian publik. Validasi independen menyeluruh belum selesai. Gunakan untuk pembelajaran dan eksplorasi; periksa silang hasil sebelum publikasi ilmiah.<div class="release-links"><a href="#batas">Keterbatasan metodologis</a></div></div></div><nav></nav><main></main></div><dialog></dialog><input hidden type=file id=file>
@@ -54,4 +70,21 @@
   window.addEventListener('pageshow',()=>{leaving=false});
 })();
 </script>
-</html>
+<script id="atlas-hero-mount">
+(()=>{const main=document.querySelector('main');let initial=true, dismissed=false;
+function mount(){
+ if(typeof page==='undefined')return;
+ if(page!==3)initial=false;
+ const show=page===0||(initial&&page===3&&!dismissed);
+ const old=main.querySelector(':scope > .atlas-brand-hero');
+ if(!show){old?.remove();return}
+ if(old)return;
+ const section=document.createElement('section');section.className='atlas-brand-hero';section.setAttribute('aria-label','ATLAS SEM');
+ section.innerHTML=`<div class="atlas-hero-copy"><div class="atlas-hero-kicker">ATLAS Research Analytics Suite</div><h2 class="atlas-hero-title">ATLAS SEM</h2><div class="atlas-hero-subtitle">Partial Least Squares Structural Equation Modeling</div><p class="atlas-hero-desc">Bangun model struktural, evaluasi hubungan antarkonstruk, serta uji mediasi dan moderasi dalam penelitian Anda.</p><div class="atlas-hero-credit">Developed by <a href="https://orcid.org/0000-0002-8757-022X" target="_blank" rel="noopener">Budi Hermawan</a> &nbsp;·&nbsp; Versi <span class="atlas-hero-version">0.99.9 Beta</span><br>Supported by <a href="https://orcid.org/0000-0001-5339-0231" target="_blank" rel="noopener">Adi Wijaya</a></div></div><img class="atlas-hero-art" src="atlas-hero.webp" alt="" width="1448" height="1086">`;
+ if(typeof ATLAS!=='undefined')section.querySelector('.atlas-hero-version').textContent=ATLAS.version;
+ if(page===3){const close=document.createElement('button');close.className='atlas-hero-close';close.type='button';close.textContent='Sembunyikan banner';close.onclick=()=>{dismissed=true;section.remove()};section.append(close)}
+ main.prepend(section);
+}
+mount();new MutationObserver(mount).observe(main,{childList:true});
+})();
+</script></html>
