@@ -46,3 +46,19 @@ $('configUpload').onchange=async e=>{try{let file=e.target.files[0];if(!file)ret
 $('export').onclick=async()=>{try{let cfg=await configRecord(state),r=await result();let payload={...cfg,analysis:{construct:state.activeGroup,n:r.rows.length,excludedMissing:r.missing,excludedSourceRecords:r.excludedIds,indicators:r.names,diagnostics:r.diagnostic,details:r.details.map(d=>({rows:d.rows,empty:d.empty,merged:d.merged})),originalRows:r.ids}};download('ATLAS-Scale-analysis.json',jsonSafe(payload),'application/json')}catch(e){document.getElementById('progress')?.remove();alert(e.message)}};
 function render(){const seq=++renderSeq;cancelCompute();Promise.resolve().then(()=>({dashboard,data,transform:transformPage,item,compare,validation,docs}[state.page])(seq)).catch(e=>{if(seq===renderSeq)screen.innerHTML='<div class="warn">'+esc(e.message)+'</div>'})}
 render();
+
+// Navigation safeguards: all analysis remains in browser memory.
+let atlasLeaving=false;
+const hasAtlasWork=()=>state.headers.length>0||state.rows.length>0;
+$('atlas-exit')?.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!hasAtlasWork())return;
+  if(!window.confirm('Data dan pengaturan analisis ATLAS Scale masih berada di browser. Ekspor hasil dan konfigurasi yang diperlukan sebelum keluar. Lanjutkan kembali ke ATLAS?')){
+    event.preventDefault();return;
+  }
+  atlasLeaving=true;
+  setTimeout(()=>{atlasLeaving=false},1500);
+});
+window.addEventListener('beforeunload',event=>{
+  if(!atlasLeaving&&hasAtlasWork()){event.preventDefault();event.returnValue='';}
+});
+window.addEventListener('pageshow',()=>{atlasLeaving=false;});
