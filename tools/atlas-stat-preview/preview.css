@@ -8,3 +8,71 @@
 .methods{columns:2;column-gap:30px;padding-left:20px}.methods li{break-inside:avoid;margin-bottom:8px}
 .demo-result{border:1px solid #dce4df;border-radius:9px;padding:12px;margin:10px 0}.demo-result summary{cursor:pointer;font-weight:700;color:#07594b}
 @media(max-width:850px){#sidebar{position:static;width:100%;max-width:none;box-shadow:none}#sidebar header{height:72px}#nav{display:flex;flex-wrap:wrap;gap:5px;overflow:visible}.group{display:none}#nav>a{margin:0;padding:8px}.back{margin-top:0}#sidebar footer{display:none}.top{position:static}.top .status{margin-left:0}.page{scroll-margin-top:8px}.methods{columns:1}}
+
+/* Shared banner sizing: ATLAS Biblio / SEM / Scale, standardisation patch.
+   Keep the static preview's individual chart and read-only controls. */
+.banner {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 26px);
+  padding: 27px clamp(24px, 3.3vw, 50px);
+  min-height: 320px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, #084b3e 0%, #085e52 54%, #085e52 100%);
+}
+.banner > div { min-width: 0; }
+.banner small {
+  display: block;
+  font: 700 12px/1.4 "Segoe UI", Arial, sans-serif;
+  letter-spacing: .15em;
+  color: #e8d096;
+  margin: 0 0 16px;
+  text-transform: uppercase;
+}
+.banner h1 {
+  font: 400 clamp(38px, 4vw, 62px)/1.05 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+  color: #fffaf0;
+  margin: 0 0 15px;
+}
+.banner h2 {
+  font: 700 clamp(15px, 1.5vw, 20px)/1.35 "Segoe UI", Arial, sans-serif;
+  color: #f3fbf7;
+  margin: 0 0 14px;
+}
+.banner p:not(.credits) {
+  font: 400 clamp(14px, 1.35vw, 17px)/1.55 "Segoe UI", Arial, sans-serif;
+  color: #e5f5ef;
+  margin: 0 0 19px;
+  max-width: 41em;
+}
+.banner .credits {
+  font: 400 13px/1.5 "Segoe UI", Arial, sans-serif;
+  color: #f2f8f1;
+  margin: 0;
+}
+.banner .actions { margin-top: 15px; gap: 8px; }
+.banner .demo-link { padding: 10px 15px; font-size: 14px; }
+.banner .hero-art {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 270px;
+  padding: 0;
+}
+.banner .chartbars { height: clamp(115px, 15vw, 190px); gap: clamp(4px, .7vw, 9px); }
+.banner .art-caption { margin-top: 10px; }
+@media (min-width: 1100px) {
+  .banner { min-height: 370px; }
+}
+@media (max-width: 760px) {
+  .banner { grid-template-columns: 1fr; min-height: 0; padding: 23px; gap: 10px; }
+  .banner h1 { font-size: 40px; }
+  .banner small { font-size: 10px; }
+  .banner p:not(.credits) { margin-bottom: 14px; }
+  .banner .hero-art { max-height: 205px; }
+  .banner .chartbars { height: 100px; }
+}
+@media print { .banner { display: none; } }
