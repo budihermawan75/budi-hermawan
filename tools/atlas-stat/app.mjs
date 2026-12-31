@@ -22,10 +22,22 @@ function methodUI(){let k=$('method').value,m=METHODS[k];$('y-wrap').hidden=['on
 $('method').onchange=()=>{methodUI();invalidate()};for(let id of ['x','y','predictors','mu'])$(id).onchange=invalidate;methodUI();
 function invalidate(){if(busy)resetMachine();resetResult();txt('analysis-status','Parameter berubah. Jalankan ulang; riwayat analisis terdahulu tetap tersedia di laporan.');dirty=!!data}
 function runWorker(method,p,token){return new Promise((resolve,reject)=>{
+ if(VERSION!=='0.5.2 Public Beta'){reject(Error('Versi aset tidak cocok. Muat ulang halaman.'));return}
  const w=new Worker(new URL('./calc-worker.mjs',import.meta.url),{type:'module'});worker=w;rejectRun=reject;
- w.onmessage=e=>{w.terminate();if(worker===w){worker=null;rejectRun=null;}if(token!==epoch)return;if(e.data?.ok===true&&e.data.values)resolve(e.data.values);else reject(Error(e.data?.error||'Mesin gagal'));};
- w.onerror=()=>{w.terminate();if(worker===w){worker=null;rejectRun=null;}reject(Error('Worker gagal dimulai atau berjalan.'))};
- w.postMessage({method,p:{x:p.x,y:p.y,g:p.g,P:p.P,mu:p.mu}});
+ let checked=false;
+ const stop=(err,value)=>{w.terminate();if(worker===w){worker=null;rejectRun=null;}if(token!==epoch)return;err?reject(err):resolve(value)};
+ w.onmessage=e=>{
+ if(token!==epoch)return;
+ const r=e.data;
+ if(!checked){
+ if(r?.ok!==true||r.version!==VERSION||r.values?.n!==3||r.values?.mean!==2||Math.abs(r.values?.variance-1)>1e-12||!Number.isFinite(r.values?.variance)){stop(Error('Pemeriksaan worker gagal atau versi aset tidak cocok. Muat ulang halaman.'));return}
+ checked=true;txt('engine-status','Pemeriksaan mesin lulus');
+ w.postMessage({method,p:{x:p.x,y:p.y,g:p.g,P:p.P,mu:p.mu}});return;
+ }
+ if(r?.ok===true&&r.version===VERSION&&r.values)stop(null,r.values);else stop(Error(r?.error||'Mesin gagal atau versi tidak cocok'));
+ };
+ w.onerror=()=>stop(Error('Worker gagal dimulai atau berjalan.'));
+ w.postMessage({method:'descript',p:{x:[1,2,3],y:[],g:[],P:[],mu:0}});
 })}
 $('run').onclick=async()=>{if(busy)return;if(!data){txt('analysis-status','Muat data terlebih dahulu.');return}
 resetResult();let config=configuration(),k=$('method').value,x=+$('x').value,y=+$('y').value,p,code;try{if(k==='one'&&!$('mu').value.trim())throw Error('Nilai hipotesis wajib diisi.');p=prepare(data,k,x,y,k==='one'?Number($('mu').value):0,[...$('predictors').selectedOptions].map(o=>Number(o.value)));code=rCode(k,p)}catch(e){txt('analysis-status',e.message);return}
@@ -36,7 +48,7 @@ finally{clearTimeout(timer);if(token===epoch){busy=false;$('run').disabled=false
 $('cancel').onclick=()=>{resetMachine();txt('analysis-status','Mesin dihentikan. Jalankan ulang jika diperlukan.')};
 function save(name,content,mime){const u=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type:mime})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('export').onclick=()=>{if(result&&confirm('Hasil memuat label variabel/kategori dan statistik ringkasan. Ekspor ke perangkat ini?')){const {script,...safe}=result;save('ATLAS-Stat-results.json',JSON.stringify(safe,null,2),'application/json');}};
-$('script').onclick=()=>{if(result&&confirm('Skrip R memuat data numerik yang dianalisis. Simpan hanya di perangkat yang aman.'))save('ATLAS-Stat-reproduction.R','# ATLAS Stat 0.5.1 | '+(result.source==='simulation'?'SIMULATED DATA':'USER DATA')+' | Contains complete-case numeric data.\ncat('+result.script+')\n','text/plain')};
+$('script').onclick=()=>{if(result&&confirm('Skrip R memuat data numerik yang dianalisis. Simpan hanya di perangkat yang aman.'))save('ATLAS-Stat-reproduction.R','# ATLAS Stat 0.5.2 | '+(result.source==='simulation'?'SIMULATED DATA':'USER DATA')+' | Contains complete-case numeric data.\ncat('+result.script+')\n','text/plain')};
 $('back').onclick=e=>{if(dirty&&!confirm('Data berada dalam memori. Kembali ke ATLAS dan tinggalkan data/hasil?'))e.preventDefault();else dirty=false};
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 

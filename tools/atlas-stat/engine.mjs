@@ -1,4 +1,4 @@
-export const VERSION='0.5.1 Public Beta candidate';
+export const VERSION='0.5.2 Public Beta';
 export const METHODS={
  descript:{label:'Statistik deskriptif',min:1,need:'one',note:'Ringkasan distribusi; simpangan baku sampel, kuartil R tipe 7.'},
  one:{label:'Uji t satu sampel',min:2,need:'one',note:'Observasi independen; periksa distribusi, outlier dan kesesuaian μ₀.'},
