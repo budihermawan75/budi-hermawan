@@ -75,3 +75,5 @@ article[hidden],label[hidden]{display:none!important}
 
 .rsScroll{overflow:auto;max-height:340px}.rsForm{align-items:end;gap:10px;flex-wrap:wrap}.auditBox details{margin:12px 0}.auditBox summary{cursor:pointer;font-weight:600;color:#175c51}.auditBox textarea{padding:10px;border:1px solid #bbcfc9;border-radius:6px}
 @media print{.rsScroll{max-height:none;overflow:visible}}
+
+.thOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:15px 0}.thOptions label{display:flex;align-items:center;gap:8px}.thOptions input{width:auto}.thPanel textarea{width:100%;resize:vertical;min-height:90px;border:1px solid #cbd5d0;border-radius:8px;padding:12px;font:inherit;background:#fff;color:#243a35;box-sizing:border-box}.thPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto;font:inherit;font-size:13px}.thPanel #thConflict{overflow-wrap:anywhere}

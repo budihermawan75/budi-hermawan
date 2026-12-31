@@ -14,7 +14,7 @@ function paperSelected(doc,p){
  return {...x,label:x.label.replace(/^(Table|Figure) \d+\./,'$1 '+n+'.')}
  })
 }
-function paperScope(){return JSON.stringify([start,end,referenceYear,ruleText,filters,tuneCurrent()?.options,tuneCurrent()?.current?.q,tuneCurrent()?.history?.length,auditState])}
+function paperScope(){return JSON.stringify([start,end,referenceYear,ruleText,thAuditSnapshot().history,filters,tuneCurrent()?.options,tuneCurrent()?.current?.q,tuneCurrent()?.history?.length,auditState])}
 function paperView(i){
  let v=$('#view')
  if(!data.length){$('section').innerHTML='<h1>Artikel & Laporan Bibliometrik</h1>'+auditBlock('Mulai dari koleksi','<p>Impor data untuk menyusun artikel dan laporan lengkap.</p><div class=toolbar><button class=primary onclick="go(9)">Impor Data</button><button onclick="trySample()">Coba Data Contoh</button></div>');return}
@@ -85,7 +85,8 @@ function paperContent(p){
  major('INTRODUCTION');add(fill('intro'));add(fill('purpose'));add(fill('rq'))
  major('LITERATURE REVIEW');minor('Bibliometric Analysis');add(fill('lit'));minor('Past Studies');add(fill('past'))
  major('METHODS');add('Data source: '+fill('database')+'. Search date: '+fill('date')+'.');add(fill('query'));add(fill('screen'))
- add('ATLAS Biblio 1.0.1 Beta processed the records. Deduplication used the DOI when available, followed by the EID or, if both were absent, the title and year. The selected publication window was '+start+'–'+end+'. The citation reference year was '+referenceYear+'. '+(ruleText?'The project thesaurus contained '+ruleText.split('\n').length+' rules.':'No project thesaurus was applied.'))
+ add('ATLAS Biblio 1.1.0 Beta processed the records. Deduplication used the DOI when available, followed by the EID or, if both were absent, the title and year. The selected publication window was '+start+'–'+end+'. The citation reference year was '+referenceYear+'. '+(ruleText?'The project thesaurus contained '+ruleText.split('\n').length+' rules.':'No project thesaurus was applied.'))
+ if(ruleText){const th=thAuditSnapshot();add('Keyword cleaning: '+th.mode+'; original-to-cleaned unique terms '+th.metrics.before+' to '+th.metrics.after+'; affected documents '+th.metrics.affected+'. Lexical equivalence must be checked by researchers.')}
  if(ruleText)add('Thesaurus rules (source → replacement, blank replacement denotes removal): '+thRows(ruleText).map(r=>r.a+' → '+(r.b||'[removed]')).join('; ')+'.')
  add('Each country, institution and author received one count per contributing document. Missing citation counts were excluded from citation averages. Citation years include the publication year.')
  fig(1,'Flow of imported records and selection',()=>paperFlow())
@@ -247,13 +248,14 @@ function paperFullReport(base,p){
  const h=(a,b)=>add(tr(a,b),'major')
  const tab=(name,head,rows,note='')=>{if(!rows.length){add(name+': '+tr('Belum tersedia.','Unavailable.'));return}doc.push({kind:'tbl',i:100+(++t),label:'Table '+t+'. '+name,head,rows:rows.map(r=>head.map((_,i)=>r[i]??'—')),note})}
  add((filename?'':'[SIMULASI / SIMULATED DATA] ')+tr('Laporan Lengkap Bibliometrik','Full Bibliometric Report'),'title')
- add('ATLAS Biblio 1.0.1 Beta · Reporting Standard v1.0','center')
+ add('ATLAS Biblio 1.1.0 Beta · Reporting Standard v1.0','center')
  add(p.title||tr('Judul belum diisi','Title not entered'));add(p.author||tr('Penulis belum diisi','Author not entered'))
  add(tr('Dokumen kerja hasil aktif. Narasi teknis tabel templat dipertahankan dalam bahasa Inggris. Audit independen belum dinyatakan lulus.','Working report of active results. Technical template labels remain in English. No claim of completed independent audit.'))
  h('Sumber dan ruang lingkup','Sources and scope')
  tab('Sources',['Format','Imported records'],fileset.map(x=>[x.format,x.raw]),'File names omitted from publication output.')
  tab('Scope',['Parameter','Value'],[['Documents',data.length],['Publication window',start+'–'+end],['Citation reference year',referenceYear],['Filters',JSON.stringify(filters)],['Thesaurus',ruleText||'None'],['Template map frequency',p.min],['Search date',p.date||'—'],['Database',p.database||'—'],['Query',p.query||'—'],['Eligibility',p.screen||'—']])
  tab('Import and metadata audit',['Indicator','Value'],auditIntegrity())
+ const th=thAuditSnapshot();tab('Thesaurus cleaning impact (current scope)',['Measure','Value'],Object.entries(th.metrics));add('Cleaning mode: '+th.mode+'; settings: '+JSON.stringify(th.options||{})+'. Scope: original deduplicated keyword fields versus current rules; document-level counts.');tab('Thesaurus session audit',['Time','Action','Rules before','Rules after','Period','Documents','Unique terms before','Unique terms after'],th.history.map(x=>[x.time,x.action,x.beforeRules,x.afterRules,x.years.join('–'),x.documents,x.metrics.before,x.metrics.after]),'Session history only, including previous scopes; not a validation of semantic equivalence.')
  h('Indikator, distribusi, dan peta','Indicators, distributions and maps')
  // Keep all base result tables and maps (including unavailable captions).
  let inResults=false
