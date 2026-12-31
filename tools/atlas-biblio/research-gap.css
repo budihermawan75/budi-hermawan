@@ -1,0 +1,20 @@
+/* Use ATLAS's established workspace, article, toolbar and button styles. */
+.gap-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:16px 0 8px}
+.gap-controls label{display:grid;gap:5px;font-weight:600;color:#36534b;min-width:110px}
+.gap-controls input,.gap-controls select{max-width:100%;width:100%;min-height:42px}
+.gap-controls input{max-width:140px}
+.gap-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:12px;margin:14px 0}
+.gap-summary>div{border:1px solid #dce6e1;border-radius:10px;background:#f5f7f6;padding:14px;display:flex;flex-direction:column;gap:6px}
+.gap-summary strong{font-size:23px;color:#064e3b}
+.gap-table{overflow:auto;max-width:100%;margin:12px 0;overscroll-behavior:contain}
+.gap-table table{min-width:860px;width:100%;font-size:14px;table-layout:auto}
+.gap-table th,.gap-table td{vertical-align:top;overflow-wrap:anywhere}
+.gap-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gap-tag{display:inline-block;background:#e0f2e9;color:#07594b;padding:4px 8px;border-radius:6px;font-weight:600}
+.gap-method{margin-top:14px;line-height:1.65}
+.gap-method summary{cursor:pointer;font-weight:700;color:#07594b}
+.gap-method p{margin:8px 0}
+.gap-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.gap-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.gap-term{max-width:235px}.gap-bridges{min-width:160px;max-width:320px}
+.gap-error{color:#a13423;font-weight:600}

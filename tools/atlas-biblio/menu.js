@@ -1,11 +1,11 @@
-Object.assign(pages,{0:'Ringkasan Data',1:'Analisis Sitasi',2:'Penulis',3:'Sumber Publikasi',4:'Tren Publikasi',5:'Kata Kunci',7:'Ekspor Hasil',9:'Impor Data',10:'Tesaurus & Pembersihan Data',11:'Prediksi Publikasi',13:'Negara',23:'Awan Kata',24:'Galeri Grafik',25:'Laporan Analisis',28:'Beranda',29:'Tentang ATLAS Biblio',30:'Manajemen Data',31:'Pemeriksaan Kualitas Data',32:'Afiliasi',33:'Hukum Bibliometrik',34:'Dokumen',35:'Interpretasi Hasil',36:'Treemap'})
+Object.assign(pages,{0:'Ringkasan Data',1:'Analisis Sitasi',2:'Penulis',3:'Sumber Publikasi',4:'Tren Publikasi',5:'Kata Kunci',7:'Ekspor Hasil',9:'Impor Data',10:'Tesaurus & Pembersihan Data',11:'Prediksi Publikasi',13:'Negara',23:'Awan Kata',24:'Galeri Grafik',25:'Laporan Analisis',28:'Beranda',29:'Tentang ATLAS Biblio',30:'Manajemen Data',31:'Pemeriksaan Kualitas Data',32:'Afiliasi',33:'Hukum Bibliometrik',34:'Dokumen',35:'Interpretasi Hasil',36:'Treemap',49:'Calon Celah Riset'})
 const syncMenu=(()=>{
  const rail=$('#rail'),nav=$('nav'),toggle=$('#railToggle'),open=$('#menu'),mobile=matchMedia('(max-width:900px)')
  const groups=[
  ['01 · Data','#ebd09a','M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0',[9,30,31,10]],
  ['02 · Analisis Deskriptif','#7bdacf','M3 3v18h18M8 16v-5m5 5V5m5 11V8',[0,4,3,2,32,13,34,5]],
  ['03 · Analisis Lanjutan','#c8b4ff',paths[11],[33,1,12,14,15,11]],
- ['04 · Pemetaan Sains','#ffa28e','M8 7l7 4m-7 6 7-4M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',[6,16,17,18,19,21,20,22]],
+ ['04 · Pemetaan Sains','#ffa28e','M8 7l7 4m-7 6 7-4M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',[6,16,17,18,19,21,20,22,49]],
  ['05 · Visualisasi','#bce6a3',paths[0],[23,36,24]],
  ['06 · Keluaran','#cfbdf1','M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',[35,7,25,26,27]],['07 · Validasi & Reproduksibilitas','#f4d89f','M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z M8 12l3 3 5-6',[45,37,38,39,40,41,42,43,44]],
  ['08 · Artikel Bibliometrik','#f5c9b4',paths[1],[46,47,48]]]

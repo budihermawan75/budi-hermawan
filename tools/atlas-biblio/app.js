@@ -22,7 +22,7 @@ d.country=d.country.map(countryName);d.cor=d.country[j%d.country.length];d.occ={
 fileset=[{name:'Pariwisata dan keberlanjutan',format:'Simulasi',records:all,raw:all.length,size:0,demo:true}];rebuild(0)}
 function reset(){original=all;rebuild(0)}
 function rank(d,f){let m=new Map;for(let x of d)for(let v of x[f])m.set(v,(m.get(v)||0)+1);return [...m].sort((a,b)=>b[1]-a[1])}
-function go(i){if(studioLinks.includes(location.hash.slice(1)))history.replaceState(null,"",location.pathname+location.search);$('aside').classList.remove('open');if(i===7&&all.length)return popup(2);if(!all.length&&i<37&&![27,28,29,9,30,31].includes(i))i=9;page=i;window.scrollTo(0,0)
+function go(i){if(studioLinks.includes(location.hash.slice(1)))history.replaceState(null,"",location.pathname+location.search);$('aside').classList.remove('open');if(i===7&&all.length)return popup(2);if(!all.length&&(i<37||i===49)&&![27,28,29,9,30,31].includes(i))i=9;page=i;window.scrollTo(0,0)
 syncMenu(i)
 if(i!==6&&location.hash==="#vos")history.replaceState(null,"",location.pathname+location.search);if(i===27)return citationPage();if(location.hash==="#cite")history.replaceState(null,"",location.pathname+location.search);
 $('#crumb').textContent=pages[i];$('#tag').textContent=!all.length?'Proyek kosong':filename?'●　Data lokal':'●　Data contoh'
@@ -36,6 +36,7 @@ let v=$('#view')
 if(ruleText&&ruleText===greenRules&&i!==10)v.insertAdjacentHTML('beforebegin','<p class="thWarning">Tesaurus Green Marketing aktif · green products → green product · Greece, India dan China dikeluarkan dari kata kunci. <button onclick="go(10)">Tinjau 6 aturan</button></p>')
 $('#activeCount').textContent=fmt(data.length)+' dokumen aktif';if(i===28||i===29)return welcome(i)
 if(i===30||i===31)return importsView()
+if(i===49)return researchGapView()
 if(i>=46)return paperView(i)
 if(i>=37)return validationView(i)
 if(i>=32)return extraPage(i)
