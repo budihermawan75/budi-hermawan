@@ -1,4 +1,4 @@
-/* ATLAS Review 0.1.0 local workflow engine — no network or storage. */
+/* ATLAS Review 0.2.0 local workflow engine — no network or storage. */
 (() => {
  'use strict';
  const MAX=5000, MAX_TEXT=50000, MAX_LOG=50000;
@@ -7,13 +7,14 @@
  const reviewTypes=['systematic','scoping','qualitative','integrative'];
  const synthesis=['TCCM','ADO','Tematik','Naratif'];
  const reporting=['PRISMA 2020','PRISMA-ScR','Pedoman lain'];
+ const manuscriptKeys=['title','authors','abstract','keywords','intro','methods','results','discussion','gaps','conclusion','limitations','references'];
  const fields=['theory','context','characteristics','method','antecedents','decisions','outcomes','theme','finding','limitations','location'];
  const now=()=>new Date().toISOString();
  const norm=s=>String(s||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
  const doi=s=>norm(s).replace(/^(https?:\/\/(dx\.)?doi\.org\/|doi:\s*)/,'');
  const titleKey=s=>norm(s).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  function fresh(){
-   return {schema:1,version:'0.1.0',demo:false,project:{title:'',reviewer:'',type:'systematic',question:'PICO',synthesis:'TCCM',reporting:'PRISMA 2020',rationale:'',elements:{},objective:'',inclusion:'',exclusion:'',date:'',registration:'',searchPlan:'',selectionPlan:'',qualityPlan:'',synthesisPlan:'',protocolNotes:''},queries:[],imports:[],records:[],log:[],report:{conclusion:'',limitations:'',notes:''}};
+   return {schema:1,version:'0.2.0',demo:false,project:{title:'',reviewer:'',type:'systematic',question:'PICO',synthesis:'TCCM',reporting:'PRISMA 2020',rationale:'',elements:{},objective:'',inclusion:'',exclusion:'',date:'',registration:'',searchPlan:'',selectionPlan:'',qualityPlan:'',synthesisPlan:'',protocolNotes:''},queries:[],imports:[],records:[],log:[],report:{conclusion:'',limitations:'',notes:''},manuscript:Object.fromEntries(manuscriptKeys.map(k=>[k,'']))};
  }
  function str(s,max=MAX_TEXT){if(typeof s!=='string'||s.length>max)throw Error('Teks proyek tidak valid atau terlalu panjang.');return s}
  function enumv(x,a){if(!a.includes(x))throw Error('Pilihan proyek tidak valid.');return x}
@@ -112,7 +113,7 @@
    return {identified:r.length,duplicates:c(x=>x.ident==='duplicate'),other:c(x=>x.ident==='other'),eligible:kept.length,screened:kept.filter(x=>x.ta!=='pending').length,screenPending:kept.filter(x=>x.ta==='pending').length,screenExcluded:kept.filter(x=>x.ta==='exclude').length,sought:adv.length,retrievalPending:adv.filter(x=>x.ft==='pending').length,assessmentPending:adv.filter(x=>x.ft==='retrieved').length,notRetrieved:adv.filter(x=>x.ft==='notRetrieved').length,assessed:adv.filter(x=>['include','exclude'].includes(x.ft)).length,fullExcluded:adv.filter(x=>x.ft==='exclude').length,included:inc.length,studyMissing:missing,studies:missing?null:new Set(includedIds).size,complete:kept.every(x=>x.ta!=='pending'&&(x.ta!=='advance'||['include','exclude','notRetrieved'].includes(x.ft)))};
  }
  function validate(input){
-   if(!input||input.schema!==1||input.version!=='0.1.0'||typeof input.demo!=='boolean'||typeof input.project!=='object'||!Array.isArray(input.queries)||!Array.isArray(input.imports)||!Array.isArray(input.records)||!Array.isArray(input.log)||!input.report)throw Error('Format proyek tidak dikenali.');
+   if(!input||input.schema!==1||!['0.1.0','0.2.0'].includes(input.version)||typeof input.demo!=='boolean'||typeof input.project!=='object'||!Array.isArray(input.queries)||!Array.isArray(input.imports)||!Array.isArray(input.records)||!Array.isArray(input.log)||!input.report)throw Error('Format proyek tidak dikenali.');
    if(input.records.length>MAX||input.log.length>MAX_LOG||input.queries.length>MAX||input.imports.length>MAX)throw Error('Proyek melampaui batas.');
    // Reconstruct whitelisted properties to reject/inertly discard unexpected values.
    const s=fresh();s.demo=input.demo;
@@ -129,10 +130,11 @@
    for(const r of s.records)validRec(s,r);
    s.log=input.log.map(x=>({time:str(x.time,100),reviewer:str(x.reviewer,1000),action:str(x.action,100),id:str(x.id,200),detail:str(x.detail)}));
    for(const k of Object.keys(s.report))s.report[k]=str(input.report[k]);
+   if(input.version==='0.2.0'){if(!input.manuscript||typeof input.manuscript!=='object')throw Error('Format naskah tidak valid.');for(const k of manuscriptKeys)s.manuscript[k]=str(input.manuscript[k]);}
    return s;
  }
  function csvCell(v){let s=String(v??'');if(typeof v!=='number'&&/^[\s\u0000-\u001f\u007f\u200b-\u200f\ufeff]*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
  const csv=(h,r)=>'\uFEFF'+[h,...r].map(a=>a.map(csvCell).join(',')).join('\r\n');
- const api={fresh,parse,importRows,candidates,decide,quality,extract,flow,validate,csv,audit,methods,reviewTypes,synthesis,reporting,fields,opts,MAX};
+ const api={fresh,parse,importRows,candidates,decide,quality,extract,flow,validate,csv,audit,methods,reviewTypes,synthesis,reporting,fields,manuscriptKeys,opts,MAX};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else window.ReviewCore=api;
 })();
