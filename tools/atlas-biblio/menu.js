@@ -8,7 +8,7 @@ const syncMenu=(()=>{
  ['04 · Pemetaan Sains','#ffa28e','M8 7l7 4m-7 6 7-4M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M8 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',[6,16,17,18,19,21,20,22,49]],
  ['05 · Visualisasi','#bce6a3',paths[0],[23,36,24]],
  ['06 · Keluaran','#cfbdf1','M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',[35,7,25,26,27]],['07 · Validasi & Reproduksibilitas','#f4d89f','M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z M8 12l3 3 5-6',[45,37,38,39,40,41,42,43,44]],
- ['08 · Artikel Bibliometrik','#f5c9b4',paths[1],[46,47,48]]]
+ ['08 · Artikel & Laporan','#f5c9b4',paths[1],[46,50,47,48,51,52]]]
  const glyph=d=>'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>'
  const home=glyph('M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10'),info=glyph('M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M11 11h1v6m-1 0h3M12 7h.01')
  const arrow=glyph('M9 6l6 6-6 6')

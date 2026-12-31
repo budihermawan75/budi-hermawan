@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const defaults={field:'ak',min:5,max:80,alpha:.05,method:'BH'};
-  let settings={...defaults},result=null,scope=null,offset=0;
+  let settings={...defaults},result=null,scope=null,offset=0,source=null;
   const size=30;
   const fieldName={ak:'Kata kunci penulis',ik:'Kata kunci indeks',all:'Gabungan penulis dan indeks'};
   const number=v=>Number(v).toLocaleString('id-ID',{maximumFractionDigits:3});
@@ -26,7 +26,7 @@
       if(!$('#gapMin').reportValidity()||!$('#gapMax').reportValidity())throw Error('Masukkan angka bulat pada rentang yang tersedia.');
       const started=performance.now();
       result=AtlasGapCore.analyze(data||[],next);settings=next;
-      scope={project:filename||'Data contoh (simulasi)',from:start,to:end,thesaurus:ruleText||'',filters:JSON.stringify(filters||{}),elapsed:performance.now()-started};
+      source=all;scope={project:filename||'Data contoh (simulasi)',from:start,to:end,thesaurus:ruleText||'',filters:JSON.stringify(filters||{}),elapsed:performance.now()-started};
       status.className='';
       status.textContent=fmt(result.pairs.length)+' pasangan diuji; '+fmt(result.candidates.length)+' kandidat di bawah harapan (q < '+number(result.alpha)+').';
       if(!result.N)status.textContent='Tidak ada dokumen dengan kata kunci pada medan terpilih. Pilih medan lain atau periksa metadata.';
@@ -70,4 +70,5 @@
     }catch(e){status.textContent='Ekspor atau salin tidak berhasil. Gunakan tombol CSV jika clipboard dibatasi.';}
   }
   window.researchGapView=render;
+  window.biblioGapSnapshot=()=>result&&source===all&&scope.from===start&&scope.to===end&&scope.thesaurus===(ruleText||'')&&scope.filters===JSON.stringify(filters||{})?result:null;
 })();
