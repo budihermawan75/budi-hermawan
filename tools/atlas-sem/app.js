@@ -7,8 +7,8 @@ function demo(moderated=false){
  P=defaults();P.name='Social Media Marketing & Purchase Intention';P.source='Data sintetis';P.edges=[[0,2],[1,2],[2,3],[0,3],[1,3]]
  const u=rng(75),g=()=>Math.sqrt(-2*Math.log(u()))*Math.cos(6.283185*u())
  ;[['SMM','Social Media Marketing',4,173,112],['BF','Brand Familiarity',4,173,514],['BI','Brand Image',3,395,313],['PI','Purchase Intention',3,800,313]].forEach(([code,name,m,x,y])=>P.nodes.push({code,name,x,y,items:range(m).map(j=>P.cols.push(code+(j+1))-1)}))
- P.rows=range(240).map(()=>{let a=g(),b=.3*a+.954*g(),c=.43*a+.34*b+.76*g(),d=.16*a+.14*b+.52*c+.69*g()+(moderated?.48*a*b:0);return P.nodes.flatMap((v,i)=>v.items.map(()=>Math.max(1,Math.min(5,Math.round(3+[a,b,c,d][i]+.62*g())))))})
- if(moderated){P.mod={x:0,y:3,m:1}}
+ P.rows=range(240).map(()=>{let a=g(),b=.3*a+.954*g(),c=.43*a+.34*b+.76*g()+(moderated==='multi'?.42*a*b:0),d=.16*a+.14*b+.52*c+.69*g()+(moderated?.48*a*b:0);return P.nodes.flatMap((v,i)=>v.items.map(()=>Math.max(1,Math.min(5,Math.round(3+[a,b,c,d][i]+.62*g())))))})
+ if(moderated==='multi'){P.mod=packMulti([{x:0,y:2,m:1,only:true},{x:0,y:3,m:1,only:true}]);P.opt.boot=1000;P.name='Contoh BF · dua hubungan moderasi'}else if(moderated){P.mod={x:0,y:3,m:1}}
  reset(3)
 }
 function reset(i){R=null;tab=0;zoom=1;detail=false;go(i)}
@@ -22,7 +22,7 @@ function render(){
  $('main').innerHTML=`<div class="spread project"><div><div class="row wrap"><h1>${esc(P.name)}</h1>${btn('','renameP()','plain','edit','Ubah nama')}${P.source?'<span class=tag>'+esc(P.source)+'</span>':''}</div><div class=muted>${P.rows.length} responden &nbsp; · &nbsp; ${P.cols.length} kolom &nbsp; · &nbsp; ${P.nodes.length} konstruk &nbsp; · &nbsp; ${P.edges.length} jalur</div></div><div class=row>${page==3?btn('','go(4)','','gear','Pengaturan analisis')+btn('Jalankan analisis','run()','primary','play'):page==5?btn('Edit model','go(3)')+btn('Artikel & laporan','route(16)')+btn('Ekspor','exportsBox()','primary','save'):''}</div></div>`+[projects,importUI,screenUI,model,settings,results][page]() +globalFooter()
  if($('#graph')){draw();if(page===5){semArticleCapture();semAcademicRemember()}}
 }
-function projects(){return '<div class="card pad stack"><h2>Kelola proyek</h2><p>Simpan pekerjaan saat ini sebelum mengganti proyek. File JSON memuat seluruh data, model, pengaturan, dan riwayat perubahan. Jalankan ulang untuk memperoleh hasil.</p><div class="row wrap">'+btn('Proyek baru','replaceProject(false)','primary','add')+btn('Buka JSON','pick(true)','','open')+btn('Contoh SMM dan niat beli','replaceProject(true)')+btn('Contoh moderasi','modDemo()')+btn('Lanjutkan',P.rows.length?'go(3)':'go(1)')+'</div><h3>Riwayat sesi proyek</h3>'+P.log.map(x=>'<small>'+esc(x)+'</small>').join('')+'</div>'}
+function projects(){return '<div class="card pad stack"><h2>Kelola proyek</h2><p>Simpan pekerjaan saat ini sebelum mengganti proyek. File JSON memuat seluruh data, model, pengaturan, dan riwayat perubahan. Jalankan ulang untuk memperoleh hasil.</p><div class="row wrap">'+btn('Proyek baru','replaceProject(false)','primary','add')+btn('Buka JSON','pick(true)','','open')+btn('Contoh SMM dan niat beli','replaceProject(true)')+btn('Contoh moderasi','modDemo()')+btn('Contoh BF dua jalur','multiDemo()')+btn('Lanjutkan',P.rows.length?'go(3)':'go(1)')+'</div><h3>Riwayat sesi proyek</h3>'+P.log.map(x=>'<small>'+esc(x)+'</small>').join('')+'</div>'}
 function renameP(){modal('Nama proyek','<div class=stack><input maxlength=90 id=pn value="'+esc(P.name)+'">'+btn('Simpan',"P.name=$('#pn').value.trim()||P.name;closeBox();render()",'primary')+'</div>')}
 function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Atlas-SEM-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
 function save(){download(new Blob([JSON.stringify({...P,archive:undefined})],{type:'application/json'}),'proyek.json')}
@@ -55,7 +55,7 @@ function screenUI(){return treatment()+baseScreen(normalize(P))}
 function baseScreen(P){
  let dup=P.rows.length-new Set(P.rows.map(r=>JSON.stringify(r))).size
  let stats=P.cols.map((x,j)=>{let v=P.rows.map(r=>r[j]).filter(Number.isFinite),m=mean(v),s=sd(v);if(P.rows.some(r=>typeof r[j]=="string")){let n=P.rows.filter(r=>r[j]!=null).length;return [x,n,P.rows.length-n,null,null,null,null,null,"Teks/campuran · "+categories(P,j).length+" nilai"]}return [x,v.length,P.rows.length-v.length,m,s,v.reduce((a,b)=>Math.min(a,b),Infinity),v.reduce((a,b)=>Math.max(a,b),-Infinity),v.filter(y=>Math.abs(y-m)>3*s).length,!isValid(P,j)?'Tidak dapat dipakai':'Numerik']})
- return '<div class="card pad stack"><div class=spread><h2>Pemeriksaan data</h2>'+btn('Susun model','P.checked=true;go(3)','primary')+'</div><p>'+dup+' baris identik. Periksa data asli sebelum menghapus respons. Pencilan ditandai jika |z| > 3. Hanya baris lengkap untuk indikator dan moderator terpilih yang dihitung. Perubahan berlaku pada salinan analisis dan file asli tetap utuh.</p>'+table([['Kolom','N','Hilang','Mean','SD','Min','Maks','Pencilan','Status'],...stats])+'</div>'
+ return '<div class="card pad stack"><div class=spread><h2>Pemeriksaan data</h2>'+btn('Pencilan & sensitivitas','outlierOpen()')+btn('Susun model','P.checked=true;go(3)','primary')+'</div><p>'+dup+' baris identik. Periksa data asli sebelum menghapus respons. Pencilan ditandai jika |z| > 3. Hanya baris lengkap untuk indikator dan moderator terpilih yang dihitung. Perubahan berlaku pada salinan analisis dan file asli tetap utuh.</p>'+table([['Kolom','N','Hilang','Mean','SD','Min','Maks','Pencilan','Status'],...stats])+'</div>'
 }
 function valid(j){return isValid(normalize(P),j)}function isValid(P,j){if(P.rows.some(r=>typeof r[j]=="string"))return false;let a=P.rows.map(r=>r[j]).filter(Number.isFinite);return a.length>=3&&sd(a)>0}
 function model(){
@@ -78,17 +78,19 @@ function draw(){
  let ex=B.x-(r+7)*Math.cos(angle),ey=B.y-(r+7)*Math.sin(angle),path='M'+A.x+' '+A.y+' L'+ex+' '+ey
  let fraction=Math.abs(dx)>480?.63:dy< -150?.6:.5
  let prob=res?R.stats[R.effects.findIndex(([t,p])=>t=='Langsung'&&p[0]==a&&p[1]==b)][3]:0,tx=A.x+fraction*dx,ty=A.y+fraction*dy
- out+=`<g style="cursor:pointer" onclick="edge(${k})"><path d="${path}" stroke="transparent" stroke-width="17" fill="none"/><path d="${path}" stroke="#617a93" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>${res?'<rect x="'+(tx-41)+'" y="'+(ty-13)+'" width="82" height="25" rx="7" fill="white" stroke="#cedde7"/>'+label(tx,ty+5,showP?(prob<.001?'p < .001':'p '+prob.toFixed(3)):'β '+R.struct[k][0].toFixed(3),14):''}</g>`
+ out+=`<g style="cursor:pointer" onclick="edge(${k})">${hierarchyEdge(P,a,b)?'<title>Efek utama pendamping (diperlukan untuk interaksi; bukan hipotesis langsung)</title>':''}<path d="${path}" stroke="transparent" stroke-width="17" fill="none"/><path d="${path}" stroke="#617a93" stroke-width="${hierarchyEdge(P,a,b)?1.5:2.2}" ${hierarchyEdge(P,a,b)?'stroke-dasharray="3 4"':''} fill="none" marker-end="url(#arr)"/>${res?'<rect x="'+(tx-41)+'" y="'+(ty-13)+'" width="82" height="25" rx="7" fill="white" stroke="#cedde7"/>'+label(tx,ty+5,showP?(prob<.001?'p < .001':'p '+prob.toFixed(3)):'β '+R.struct[k][0].toFixed(3),14):''}</g>`
  })
  if(P.mod){
- const h=P.mod,count=h.col==null?1+(h.extra||[]).length:1
+ for(const h of P.mod.links||[P.mod]){
+ const count=h.col==null?1+(h.extra||[]).length:1
  for(let k=0;k<count;k++){
  const g=modArrowGeometry(N,h,r,k,count)
  if(!g)continue
  const {start,end,category}=g,code=category?P.cols[h.col]:N[k===0?h.m:h.extra[k-1]].code
  const title='Moderasi '+code+' pada '+N[h.x].code+' → '+N[h.y].code
  const open=res?'route(5,8)':'modEditor()'
- out+=`<g role="img" aria-label="${esc(title)}" data-moderation="${k}" style="cursor:pointer" onclick="${open}"><title>${esc(title)}</title><path d="M${start.x} ${start.y} L${end.x} ${end.y}" stroke="transparent" stroke-width="14" fill="none"/><path d="M${start.x} ${start.y} L${end.x} ${end.y}" stroke="#7954bb" stroke-width="2.6" stroke-dasharray="7 4" marker-end="url(#modArr)" fill="none"/>${category?'<rect x="'+(start.x-77)+'" y="'+(start.y-16)+'" width="154" height="32" rx="8" fill="white" stroke="#7954bb"/>'+label(start.x,start.y+5,code.length>18?code.slice(0,16)+'…':code,13,'#7954bb'):''}</g>`
+ out+=`<g role="img" aria-label="${esc(title)}" data-moderation="${h.x}-${h.y}-${k}" style="cursor:pointer" onclick="${open}"><title>${esc(title)}</title><path d="M${start.x} ${start.y} L${end.x} ${end.y}" stroke="transparent" stroke-width="14" fill="none"/><path d="M${start.x} ${start.y} L${end.x} ${end.y}" stroke="#7954bb" stroke-width="2.6" stroke-dasharray="7 4" marker-end="url(#modArr)" fill="none"/>${category?'<rect x="'+(start.x-77)+'" y="'+(start.y-16)+'" width="154" height="32" rx="8" fill="white" stroke="#7954bb"/>'+label(start.x,start.y+5,code.length>18?code.slice(0,16)+'…':code,13,'#7954bb'):''}</g>`
+ }
  }
  }
  N.forEach(({x,y,name,code,items},i)=>{
@@ -113,8 +115,8 @@ function edit(i=-1){
  let prepared=normalize(P),v=P.nodes[i],used=P.nodes.flatMap((n,k)=>i==k?[]:n.items)
  modal(v?'Edit konstruk':'Tambah konstruk',`<div class=stack><label>Nama konstruk<input maxlength=70 id=nm value="${esc(v?.name||'')}"></label><label>Kode singkat<input maxlength=7 id=cd value="${esc(v?.code||'')}"></label><div class=grid>${sel('Pengukuran','measure',[['A','Reflektif · Mode A'],['B','Formatif · Mode B']],v?.mode||'A')}<label><input type=checkbox id=control ${v?.control?'checked':''}> Variabel kontrol</label></div><b>Indikator</b><div class=checks>${P.cols.map((x,j)=>used.includes(j)?'':'<label><input type=checkbox value="'+j+'" '+(v?.items.includes(j)?'checked':'')+(isValid(prepared,j)?'':' disabled')+'> '+esc(x)+'</label>').join('')}</div><small>Pilih minimal satu indikator. Satu item menggunakan skor baku tunggal. Hubungkan kontrol ke setiap tujuan secara manual. Kolom konstan atau kurang dari tiga nilai numerik dinonaktifkan. Indikator konstruk lain disembunyikan.</small><div class=spread>${v?btn('Hapus','removeNode('+i+')','danger'):''}${btn('Terapkan','applyNode('+i+')','primary')}</div></div>`)
 }
-function discardPath(i){let [a,b]=P.edges.splice(i,1)[0],h=P.mod;if(h&&h.y===b){if(h.x===a||h.m===a)delete P.mod;else if(h.extra)h.extra=h.extra.filter(j=>j!==a)}}
-function removeNode(i){if(!confirm('Hapus konstruk dan semua jalur terkait?'))return;let h=P.mod;if(h){if([h.x,h.y,h.m].includes(i))delete P.mod;else for(let k of ['x','y','m'])if(h[k]>i)h[k]--}if(h?.extra)h.extra=h.extra.filter(j=>j!==i).map(j=>j>i?j-1:j);let n=P.nodes.splice(i,1)[0];P.edges=P.edges.filter(e=>!e.includes(i)).map(e=>e.map(j=>j>i?j-1:j));changed('Hapus '+n.code)}
+function discardPath(i){let [a,b]=P.edges.splice(i,1)[0],h=P.mod;if(h?.links){let L=h.links.filter(t=>!(t.y===b&&(t.x===a||t.m===a)));P.mod=packMulti(L);return}if(h&&h.y===b){if(h.x===a||h.m===a)delete P.mod;else if(h.extra)h.extra=h.extra.filter(j=>j!==a)}}
+function removeNode(i){if(!confirm('Hapus konstruk dan semua jalur terkait?'))return;let h=P.mod;if(h?.links){P.mod=packMulti(h.links.filter(t=>![t.x,t.y,t.m].includes(i)).map(t=>Object.fromEntries(Object.entries(t).map(([k,v])=>[k,k==='only'?v:v>i?v-1:v]))));h=null}if(h){if([h.x,h.y,h.m].includes(i))delete P.mod;else for(let k of ['x','y','m'])if(h[k]>i)h[k]--}if(h?.extra)h.extra=h.extra.filter(j=>j!==i).map(j=>j>i?j-1:j);let n=P.nodes.splice(i,1)[0];P.edges=P.edges.filter(e=>!e.includes(i)).map(e=>e.map(j=>j>i?j-1:j));changed('Hapus '+n.code)}
 function applyNode(i){
  let name=$('#nm').value.trim(),code=$('#cd').value.trim().toUpperCase(),items=Array.from(document.querySelectorAll('.checks input:checked'),e=>+e.value)
  if(items.includes(P.mod?.col))return alert('Kolom moderator tidak dapat digunakan sebagai indikator.');if(!name||!code||items.length<1||P.nodes.some((v,k)=>k!=i&&v.code==code))return alert('Lengkapi nama, kode unik, dan minimal satu indikator.')
@@ -132,7 +134,7 @@ function run(ok=false,replay=false){if(!P.rules)P.rules=baseRules();
  try{let {n,data}=setup(P);if((n<P.rows.length||data.audit.imputed)&&!ok)return modal('Data tidak lengkap','<p>'+ (P.rows.length-n)+' baris dikeluarkan. '+data.audit.imputed+' sel diimputasi. Lanjutkan dengan '+n+' baris?</p>'+btn('Lanjutkan','run(true)','primary'))}catch(e){return modal('Periksa model','<p>'+esc(e.message)+'</p>')}
  modal('Menghitung estimasi','<progress value=0 max='+P.opt.boot+'></progress><p id=progress>Menyiapkan bootstrap…</p>'+btn('Batalkan','closeBox()'))
  event99(replay?'Replikasi':'PLS','Mulai',{opt:P.opt,rules:P.rules,edges:P.edges,blocks:P.nodes.map(v=>[v.code,v.mode||'A',v.items]),mod:P.mod})
- worker=new Worker('engine.js?v=999');let local=worker,phase='';dlg.onclose=()=>{local.terminate();event99('PLS','Dibatalkan',phase)}
+ worker=new Worker('engine.js?v=9911');let local=worker,phase='';dlg.onclose=()=>{local.terminate();event99('PLS','Dibatalkan',phase)}
  worker.onerror=e=>{local.terminate();dlg.onclose=null;event99('PLS','Gagal',e.message);modal('Analisis gagal',esc(e.message||'Periksa dukungan browser.'))}
  worker.onmessage=({data:d})=>{if(d.phase){phase=d.phase;$('#progress').textContent='Replikasi · '+phase;$('progress').removeAttribute('value');return}if(d.progress!=null){if(phase)return;$('progress').value=d.progress;$('#progress').textContent='Bootstrap '+d.progress+' / '+P.opt.boot;return}worker.terminate();dlg.onclose=null;if(d.error){event99('PLS','Gagal',d.error);return modal('Analisis gagal',esc(d.error))}R=d;event99(replay?'Replikasi':'PLS','Selesai',{n:R.n,iterations:R.t,bad:R.bad,fail:R.fail,replayed:R.runs?.map(v=>v.task),comparison:R.comparison});delete P.archive;P.log.push('Estimasi N='+R.n+' · '+JSON.stringify(P.opt));tab=P.mod?8:0;closeBox();go(5);if(R.comparison){tab=report.findIndex(v=>v[0]==='Replikasi');showTab()}if(P.mod||R.comparison)document.querySelector(".bottom").scrollIntoView()}
  worker.postMessage({...P,task:replay?'replay':null})
@@ -142,7 +144,7 @@ function tables(){
  let {J,B,L,C,quality:Q,ht,struct,effects,stats}=R,N=P.nodes,K=N.map(v=>v.code),mat=M=>[['Konstruk',...K],...M.map((r,i)=>[K[i],...r])]
  let eff=effects.map(([t,p],i)=>[t,codes(p),...stats[i]])
  return [
- ['Jalur',[['Jalur','β','VIF','f²','SE','|t|','p (normal)','CI bawah','CI atas'],...P.edges.map((e,i)=>[codes(e),...struct[i],...eff.find(r=>r[0]=='Langsung'&&r[1]==codes(e)).slice(3)])],'VIF mengukur kolinearitas prediktor. f² = (R² penuh − R² tanpa prediktor) / (1 − R² penuh), dengan skor tetap.'],
+ ['Jalur',[['Jalur','β','VIF','f²','SE','|t|','p (normal)','CI bawah','CI atas'],...P.edges.map((e,i)=>[codes(e),...struct[i],...eff.find(r=>r[0]=='Langsung'&&r[1]==codes(e)).slice(3)])],'Efek utama moderator pendamping tetap dilaporkan di tabel ini, meskipun bukan hipotesis substantif. VIF mengukur kolinearitas prediktor. f² = (R² penuh − R² tanpa prediktor) / (1 − R² penuh), dengan skor tetap.'],
  ['Konstruk',[['Kode','Alpha','ρA','ρC','AVE','Full VIF','R²','R² adj.'],...Q.map((r,i)=>[K[i],...r])],'Alpha terstandardisasi, ρA dan ρC mengukur konsistensi internal. Periksa nilai di luar 0–1. AVE merangkum kuadrat loading. Full VIF memakai seluruh konstruk lain sebagai prediktor.'],
  ['Indikator',[['Konstruk','Indikator','Loading','Bobot','Loading²'],...B.flatMap((b,i)=>b.map((j,h)=>[K[i],P.cols[J[j]],L[i][j],R.W[i][h],sq(L[i][j])]))],'Loading adalah korelasi indikator dengan skor konstruk. Periksa pengodean item negatif sebelum mempertimbangkan penghapusan.'],
  ['HTMT',mat(ht),'Rasio rerata korelasi absolut antarkonstruk terhadap rerata geometrik korelasi absolut di dalam konstruk. Nilai tinggi perlu ditelaah bersama teori.'],
@@ -151,20 +153,20 @@ function tables(){
  ['Efek',[['Jenis','Jalur',...statHead()],...eff],'Efek tidak langsung spesifik adalah hasil kali koefisien sepanjang jalur. Efek total menjumlahkan jalur langsung dan seluruh jalur perantara. Periksa CI bootstrap terhadap nol.'],
  ['Metode',[['Parameter','Nilai'],...Object.entries({Proyek:P.name,Sumber:P.source,Versi:ATLAS.name+' '+ATLAS.version,Metode:'PLS · path weighting',N:R.n,Dikeluarkan:P.rows.length-R.n,Iterasi:R.t,...P.opt,Gagal:R.bad,Inferensi:'CI persentil · p normal dua sisi',Data:rule().method,Orientasi:'Jumlah loading positif · bootstrap disejajarkan dengan bobot awal'})],'Prototipe untuk evaluasi. Verifikasi hasil pada perangkat pembanding sebelum digunakan dalam publikasi.']]
 }
-function inspect(i){modal(P.nodes[i].name,table([['Ukuran','Estimasi'],...report[1][1][0].slice(1).map((x,j)=>[x,R.quality[i][j]])]))}
+function inspect(i){modal(P.nodes[i].name,table([['Ukuran','Estimasi'],...report[1][1][0].slice(1).map((x,j)=>[x,report[1][1][i+1][j+1]])]))}
 function indicator(i,j){if(page!=5)return edit(i);modal(P.cols[j],table([['Konstruk','Loading'],...P.nodes.map((n,h)=>[n.code,R.L[h][R.J.indexOf(j)]])]))}
 function collectResultReports(){
- report=tables();if(R.interaction){report.push(...modTables());for(let i of [0,1,6])report[i][2]='Tahap 1 tanpa interaksi. '+report[i][2];report[7][1].push(['Moderasi',modTitle()])}report.push(...extraReports());if(R.extra)report.push(...R.extra);if(R.htmt2?.length)report.push(semAcadHTMT2Source());return report
+ report=tables();if(R.interaction){report.push(...modTables());for(let i of [0,1,6])report[i][2]='Tahap 1 tanpa interaksi. '+report[i][2];report[7][1].push(['Moderasi',modTitle()])}report.push(...extraReports());if(R.extra)report.push(...R.extra);if(R.htmt2?.length)report.push(semAcadHTMT2Source());report=scientificReports(P,R,report);return report
 }
 function results(){
- collectResultReports();return model()+'<div class="card pad bottom stack">'+researchBar()+'<div class=tabs>'+report.map(([s],i)=>btn(s,'tab='+i+';showTab()',i==tab?'active':'')).join('')+'</div><div id=panel>'+panel()+'</div><small>CI '+P.opt.ci+'% persentil · p dua sisi berdasarkan pendekatan normal (|β| / SE bootstrap). Nilai p kecil ditampilkan sebagai &lt; 0,001. n/a berarti tidak terdefinisi. '+(R.bad?R.bad+' replikasi gagal dikeluarkan.':'')+' Verifikasi sebelum publikasi.</small></div>'
+ collectResultReports();return model()+'<div class="card pad bottom stack">'+researchBar()+btn('Pencilan & sensitivitas','outlierOpen()')+'<div class=tabs>'+report.map(([s],i)=>btn(s,'tab='+i+';showTab()',i==tab?'active':'')).join('')+'</div><div id=panel>'+panel()+'</div><small>CI '+P.opt.ci+'% persentil · p dua sisi berdasarkan pendekatan normal (|β| / SE bootstrap). Nilai p kecil ditampilkan sebagai &lt; 0,001. n/a berarti tidak terdefinisi. '+(R.bad?R.bad+' replikasi gagal dikeluarkan.':'')+' Verifikasi sebelum publikasi.</small></div>'
 }
 function panel(){return (R.interaction&&(tab==8||printing)?modView():"")+report.filter((_,i)=>printing||tab==i).map(([s,r,t])=>'<h2>'+s+'</h2><p>'+esc(t)+'</p>'+table(r)+'<small>'+refsHTML(refKeys(s))+'</small>'+(s==='Skor'&&!printing?btn('Buat proyek tahap kedua','useScores()'):'')).join('')}
 function showTab(){$('#panel').innerHTML=panel();document.querySelectorAll('.tabs button').forEach((e,i)=>e.classList.toggle('active',tab==i))}
 function exportsBox(){modal('Ekspor hasil','<div class=stack>'+'<b>Tabel publikasi</b><small>Tabel bernomor dengan catatan dan rujukan. Skor individu dan log proyek dikecualikan. Periksa judul proyek dan nama indikator sebelum berbagi.</small>'+btn('Excel · tabel publikasi','publicationFile()','primary')+btn('HTML · tabel siap cetak','publicationFile(true)')+btn('Artikel & laporan Word','closeBox();route(16)')+'<b>Replikasi privat</b><small>Paket memuat data asli, model, pengaturan, riwayat dan hasil. Muat melalui Proyek → Buka JSON untuk membandingkan perhitungan. Jangan sebarkan data responden.</small>'+btn('Paket replikasi JSON','exportReplica()')+'<b>Hasil lengkap</b>'+btn('Excel · semua tabel','excel()')+btn('CSV · tabel aktif','excel(true)')+btn('SVG · diagram','picture()')+btn('PNG · diagram','picture(true)')+btn('Cetak / Simpan PDF','pdf()')+'</div>')}
 function excel(csv=false){
- let w=XLSX.utils.book_new();report.forEach(([s,r],i)=>{if(csv&&i!=tab)return;let ws=XLSX.utils.aoa_to_sheet(r.map(row=>row.map(x=>typeof x=='number'&&!Number.isFinite(x)?'n/a':csv?safeCSVCell(x):x)));ws['!cols']=r[0].map((_,j)=>({wch:j<2?32:18}));XLSX.utils.book_append_sheet(w,ws,s)})
- if(csv)download(new Blob(['\ufeff'+XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]])],{type:'text/csv'}),report[tab][0]+'.csv');else XLSX.writeFile(w,'Atlas-SEM.xlsx')
+ let w=XLSX.utils.book_new();report.forEach(([s,r],i)=>{if(csv&&i!=tab)return;let ws=XLSX.utils.aoa_to_sheet(r.map(row=>row.map(x=>typeof x=='number'&&!Number.isFinite(x)?'n/a':csv?safeCSVCell(x):x)));ws['!cols']=r[0].map((_,j)=>({wch:j<2?32:18}));XLSX.utils.book_append_sheet(w,ws,safeSheetName(w,s))})
+ if(csv)download(new Blob(['\ufeff'+XLSX.utils.sheet_to_csv(w.Sheets[w.SheetNames[0]])],{type:'text/csv'}),report[tab][0]+'.csv');else {let ws=XLSX.utils.aoa_to_sheet([['Tabel','Catatan'],...report.map(([n,r,t])=>[n,t])]);ws['!cols']=[{wch:35},{wch:120}];XLSX.utils.book_append_sheet(w,ws,safeSheetName(w,'Catatan tabel'));XLSX.writeFile(w,'Atlas-SEM.xlsx')}
 }
 function picture(png=false){
  let svg=$('#graph').cloneNode(true),h=svg.viewBox.baseVal.height;svg.removeAttribute('style');svg.setAttribute('width',960);svg.setAttribute('height',h);svg.querySelectorAll('*').forEach(e=>e.removeAttribute('onclick'))
@@ -177,3 +179,7 @@ demo(true)
 function sampleCSV(){download(new Blob([csvRows([P.cols,...P.rows])],{type:'text/csv'}),'contoh.csv')}
 function inspectItems(i){modal(P.nodes[i].name,table(report[2][1].filter((r,j)=>!j||r[0]===P.nodes[i].code)))}function initialPanel(){const infoLink=identityLinks.find(row=>location.hash==='#'+row[1]);if(infoLink)return go(infoLink[2]);if(location.hash==='#tentang')return go(7);if(location.hash==='#referensi')go(14);if(location.hash==='#batas')go(15);if(location.hash==='#validasi')go(10);if(location.hash==='#analisis')go(3)}
 window.addEventListener('hashchange',initialPanel);initialPanel()
+
+// Update displayed version without replacing deployed HTML or theme assets.
+document.title='ATLAS SEM · PLS-SEM Linear · '+ATLAS.version;
+const releaseVersion=document.querySelector('.atlas-release-notice .release-text strong');if(releaseVersion)releaseVersion.textContent='ATLAS SEM · Versi '+ATLAS.version;

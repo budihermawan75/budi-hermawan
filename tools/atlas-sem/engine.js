@@ -1,3 +1,82 @@
+/* Continuous multi-link two-stage moderation; independent of DOM, used in worker and UI. */
+function continuousLinks(P){
+ const h=P.mod;
+ if(!h)return [];
+ if(h.links)return h.links;
+ return h.col==null?[{x:h.x,y:h.y,m:h.m},...(h.extra||[]).map(m=>({x:h.x,y:h.y,m}))]:[];
+}
+function packMulti(links){
+ if(!links.length)return undefined;
+ return {...links[0],links:links.map(({x,y,m,only})=>({x,y,m,...(only?{only:true}:{})}))};
+}
+function validateMulti(P){
+ const h=P.mod,L=h.links;
+ if(!Array.isArray(L)||!L.length||L.length>12||h.col!=null||h.extra?.length)throw Error('Moderasi simultan: pilih 1–12 interaksi kontinu.');
+ const seen=new Set(),has=(a,b)=>P.edges.some(e=>e[0]===a&&e[1]===b);
+ for(const a of L){
+  if(!a||a.only!=null&&typeof a.only!=='boolean'||![a.x,a.y,a.m].every(j=>Number.isInteger(j)&&P.nodes[j])||new Set([a.x,a.y,a.m]).size!==3||!has(a.x,a.y)||!has(a.m,a.y))throw Error('Setiap interaksi memerlukan X, M, Y berbeda dan jalur utama X→Y serta M→Y.');
+  // X×M and M×X in the same equation are identical.
+  const key=[a.y,Math.min(a.x,a.m),Math.max(a.x,a.m)].join(':');
+  if(seen.has(key))throw Error('Interaksi duplikat (termasuk X×M dan M×X).');
+  seen.add(key);
+ }
+ if(['x','y','m'].some(k=>h[k]!==L[0][k]))throw Error('Spesifikasi moderasi utama tidak konsisten.');
+}
+function multiSecond(P,scores,parents,beta1,paths,original){
+ const L=P.mod.links,values=[],equations=[],links=[],conditional=[],indices=[],centers=[],scales=[];
+ const append=v=>{let k=values.length;values.push(v);return k};
+ const byTarget=new Map();
+ for(const h of L){if(!byTarget.has(h.y))byTarget.set(h.y,[]);byTarget.get(h.y).push(h)}
+ for(const [y,H] of byTarget){
+  const a=parents[y],base=a.map(j=>scores[j]),Y=scores[y],prod=H.map(({x,m})=>scores[x].map((v,i)=>v*scores[m][i]));
+  const scale=prod.map(v=>P.rules.scale==='z'?sd(v):1),center=prod.map(v=>P.rules.scale==='z'?mean(v):0);
+  if(scale.some(v=>!(v>0&&Number.isFinite(v))))throw Error('SD produk interaksi tidak valid.');
+  const design=[...base,...prod.map((v,j)=>v.map(x=>(x-center[j])/scale[j]))],f=regress(design,Y),r0=regress(base,Y).r;
+  const k=a.length,offset=f.intercept-sum(center.map((c,i)=>c*f.beta[k+i]/scale[i]));
+  const eq={y,parents:a,main:f.beta.slice(0,k),terms:[],r:f.r,r0,adj:1-(1-f.r)*(Y.length-1)/(Y.length-f.beta.length-1),f2:1-f.r>1e-12?Math.max(0,f.r-r0)/(1-f.r):null,intercept:f.intercept,offset,mainIdx:f.beta.slice(0,k).map(append)};
+  H.forEach((h,i)=>{
+   const raw=f.beta[k+i]/scale[i],b=f.beta[a.indexOf(h.x)],mainM=f.beta[a.indexOf(h.m)];
+   // Other regressors (including other moderators) set to zero. If M appears
+   // in another product, fixed other predictor=0; identical terms rejected.
+   const slope=[-1,0,1].map(v=>b+v*raw);
+   let t={...h,scale:scale[i],center:center[i],b:f.beta[k+i],raw,idx:append(f.beta[k+i]),slopeIdx:slope.map(append),lines:slope.map((s,j)=>[offset+(j-1)*mainM,s])};
+   eq.terms.push(t);links.push(t);scales.push(scale[i]);centers.push(center[i]);
+  });
+  equations.push(eq);
+ }
+ // A conditional coefficient is a derivative of the fitted structural equation
+ // at specified W and all remaining interacting predictors at zero.
+ const coef=(a,b,w,z)=>{
+  const e=equations.find(q=>q.y===b);
+  if(!e)return beta1(a,b);
+  let v=e.main[e.parents.indexOf(a)];
+  for(const t of e.terms){
+   if(t.x===a&&t.m===w||t.m===a&&t.x===w)v+=z*t.raw;
+  }
+  return v;
+ };
+ // Specific two-edge indirect paths; moderators must be external to path.
+ // If both edges are moderated by W the indirect effect is quadratic: report
+ // conditional estimates but do not label an index as constant.
+ for(const p of paths.filter(p=>p.length===3)){
+  const [x,m,y]=p;
+  if(hierarchyEdge(P,x,m)||hierarchyEdge(P,m,y))continue;
+  if(L.some(t=>p.includes(t.y)&&p.includes(t.x)&&p.includes(t.m)))continue;
+  const mods=[...new Set(L.flatMap(t=>t.y===m?(t.x===x?[t.m]:t.m===x?[t.x]:[]):t.y===y?(t.x===m?[t.m]:t.m===m?[t.x]:[]):[]))].filter(w=>!p.includes(w));
+  for(const w of mods){
+   // Include reverse interaction orientation when W is entered as X.
+   const a=links.find(t=>t.y===m&&(t.x===x&&t.m===w||t.m===x&&t.x===w));
+   const b=links.find(t=>t.y===y&&(t.x===m&&t.m===w||t.m===m&&t.x===w));
+   const eff=z=>coef(x,m,w,z)*coef(m,y,w,z);
+   conditional.push({path:p,w,idx:[-1,0,1].map(z=>append(eff(z)))});
+   if(Boolean(a)!==Boolean(b))indices.push({path:p,w,idx:append(a?a.raw*coef(m,y,w,0):b.raw*coef(x,m,w,0))});
+  }
+ }
+ return original?{multi:true,values,equations,links,conditional,indices,counts:[],levels:[],scales,centers,additional:[]}: {values};
+}
+
+function hierarchyEdge(P,a,b){const L=P.mod?.links||[];return L.some(t=>t.only&&t.m===a&&t.y===b)&&!L.some(t=>t.x===a&&t.y===b);}
+
 const baseRules=()=>({missing:'-99;NA;N/A',method:'drop',min:'',max:'',scale:'z',tail:'both',limit:.9})
 function normalize(P){
  let rules={...baseRules(),...P.rules},codes=new Set(String(rules.missing).split(';').map(v=>v.trim().toUpperCase()))
@@ -50,6 +129,7 @@ function categories(P,j){
 }
 function validateMod(P){
  let h=P.mod;if(!h)return
+ if(h.links!=null)return validateMulti(P)
  let {x,y,m,col,ref}=h,has=(a,b)=>P.edges.some(([i,j])=>i===a&&j===b)
  if(![x,y].every(j=>Number.isInteger(j)&&P.nodes[j])||x===y||!has(x,y))throw Error('Jalur yang dimoderasi tidak tersedia.')
  let more=h.extra??[]
@@ -152,7 +232,7 @@ function setup(input){
  for(let h=0;h<block.length;h++){let j=block[h];v+=W[i][h]*(X[u][j]-origin[j]-avg[j]/n)/norm[j]}
  return v*Math.sqrt(n-1)
  }))
- interaction=second(P,idx,scores,par,groups,levels,!base)
+ interaction=P.mod.links?multiSecond(P,scores,par,beta,paths,!base):second(P,idx,scores,par,groups,levels,!base)
  values.push(...interaction.values)
  }
 

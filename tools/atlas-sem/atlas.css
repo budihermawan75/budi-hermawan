@@ -30,3 +30,22 @@ body.fold #rail{display:none}body.fold #desk{margin:0}body.fold #mobile{display:
 .footer-links a:hover,.footer-links a:focus-visible{text-decoration:underline}
 @media(max-width:960px){.atlas-footer{display:flex!important;align-items:flex-start;gap:16px;padding:18px}.footer-links{gap:9px 15px}.footer-author .orcid{margin-left:0}}
 @media print{.atlas-footer{display:none!important}}
+
+/* Design System v1.1: common ATLAS family palette, not a new estimator. */
+:root{--rail:270px;--accent:#E8D096;--green:#064E3B}
+body{background:#F5F7F6}
+#rail{background:linear-gradient(165deg,#064E3B 0%,#07594B 45%,#0F766E 100%);color:#FFFAF0}
+#rail .brand,#mobile{min-height:72px;background:#064E3B;color:#FFFAF0}
+#rail .brand strong,#mobile strong{font-size:20px;font-weight:700}
+#rail .brand strong span,#mobile strong span{color:#E8D096}
+#rail .brand>svg,#mobile>svg{width:32px;height:32px}
+#rail .railbody>button{min-height:44px}
+#rail .railbody>button svg,#rail .search>svg{color:#E8D096}
+#rail summary{min-height:53px}
+#rail summary i{min-width:30px;width:30px;height:30px}
+#rail button.current{background:linear-gradient(120deg,#087C71,#08645C);box-shadow:inset 4px 0 #E8D096}
+#rail .status{min-height:53px;background:#064E3B}
+#rail :focus-visible,#mobile :focus-visible{outline:2px solid #E8D096;outline-offset:-2px}
+#rail .atlas-switcher{--switch-accent:#E8D096;--switch-border:#E8D09670}
+@media(min-width:1101px){.atlas-brand-hero.atlas-brand-hero{min-height:370px;border-radius:18px}}
+@media(max-width:960px){#rail{width:min(270px,90vw)}}
